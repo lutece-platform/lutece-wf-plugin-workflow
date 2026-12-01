@@ -53,10 +53,12 @@ import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.prerequisite.IPrerequisiteConfig;
 import fr.paris.lutece.plugins.workflowcore.business.prerequisite.Prerequisite;
+import fr.paris.lutece.plugins.workflowcore.business.workflow.Workflow;
 import fr.paris.lutece.plugins.workflowcore.service.action.IActionService;
 import fr.paris.lutece.plugins.workflowcore.service.prerequisite.IAutomaticActionPrerequisiteService;
 import fr.paris.lutece.plugins.workflowcore.service.prerequisite.IPrerequisiteManagementService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
+import fr.paris.lutece.api.user.User;
 import fr.paris.lutece.portal.service.admin.AccessDeniedException;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.message.AdminMessage;
@@ -66,6 +68,7 @@ import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
 import fr.paris.lutece.portal.service.util.AppLogService;
 import fr.paris.lutece.portal.service.util.AppPathService;
+import fr.paris.lutece.portal.service.workgroup.AdminWorkgroupService;
 import fr.paris.lutece.portal.web.admin.PluginAdminPageJspBean;
 import fr.paris.lutece.util.bean.BeanUtil;
 import fr.paris.lutece.util.html.HtmlTemplate;
@@ -104,6 +107,61 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
     private IActionService _actionService;
     @Inject
     private IWorkflowService _workflowService;
+
+    /**
+     * {@inheritDoc}. The action designated by the request must belong to a workflow of a workgroup of the user, and the prerequisite designated by
+     * the request to that action, as the screens of the workflow require (WorkflowJspBean.init)
+     */
+    @Override
+    public void init( HttpServletRequest request, String strRight ) throws AccessDeniedException
+    {
+        super.init( request, strRight );
+
+        int nIdAction = parseId( request.getParameter( MARK_ID_ACTION ) );
+
+        if ( nIdAction > 0 )
+        {
+            Action action = _actionService.findByPrimaryKey( nIdAction );
+            Workflow workflow = ( action != null && action.getWorkflow( ) != null ) ? _workflowService.findByPrimaryKey( action.getWorkflow( ).getId( ) )
+                    : null;
+
+            if ( workflow != null && !AdminWorkgroupService.isAuthorized( workflow, (User) getUser( ) ) )
+            {
+                throw new AccessDeniedException( "The user is not allowed to manage the workflow of ID " + workflow.getId( ) );
+            }
+        }
+
+        int nIdPrerequisite = parseId( request.getParameter( MARK_ID_PREREQUISITE ) );
+
+        if ( nIdPrerequisite > 0 )
+        {
+            Prerequisite prerequisite = _prerequisiteManagementService.findPrerequisite( nIdPrerequisite );
+
+            if ( prerequisite != null && prerequisite.getIdAction( ) != nIdAction )
+            {
+                throw new AccessDeniedException( "The prerequisite " + nIdPrerequisite + " does not belong to the action " + nIdAction );
+            }
+        }
+    }
+
+    /**
+     * Reads an identifier as the screens read it (Integer.parseInt)
+     *
+     * @param strValue
+     *            the value of the parameter
+     * @return the identifier, or -1
+     */
+    private static int parseId( String strValue )
+    {
+        try
+        {
+            return ( strValue == null ) ? -1 : Integer.parseInt( strValue );
+        }
+        catch( NumberFormatException e )
+        {
+            return -1;
+        }
+    }
 
     /**
      * Creates a new prerequisite. If the prerequisite needs to display a configuration form, then the form is returned. Otherwise, redirects the user to the
