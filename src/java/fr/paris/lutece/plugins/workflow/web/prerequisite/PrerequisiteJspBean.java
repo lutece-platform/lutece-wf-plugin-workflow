@@ -409,6 +409,9 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             }
 
             BeanUtil.populate( config, request );
+            // the configuration saved is the one of the prerequisite checked by init, whatever the parameters (idPrerequisite, id__prerequisite...)
+            config.setIdPrerequisite( nIdPrerequisite );
+            config.setPrerequisiteType( prerequisite.getPrerequisiteType( ) );
 
             Set<ConstraintViolation<IPrerequisiteConfig>> listErrors = validate( config );
 
