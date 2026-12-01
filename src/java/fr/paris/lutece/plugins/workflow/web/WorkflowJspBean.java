@@ -434,7 +434,18 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         {
             for ( String strValue : values )
             {
-                int nId = WorkflowUtils.convertStringToInt( strValue );
+                // read as the views and actions read it (Integer.parseInt also accepts the digits of other scripts, e.g. U+0665): a value they
+                // use is never skipped by the workgroup check
+                int nId;
+
+                try
+                {
+                    nId = Integer.parseInt( strValue );
+                }
+                catch( NumberFormatException e )
+                {
+                    nId = -1;
+                }
 
                 if ( nId > 0 )
                 {

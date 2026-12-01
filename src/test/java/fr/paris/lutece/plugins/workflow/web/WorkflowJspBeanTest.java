@@ -256,6 +256,23 @@ public class WorkflowJspBeanTest extends LuteceTestCase
         assertThrows( AccessDeniedException.class, ( ) -> _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW ) );
     }
 
+    /**
+     * An id written with the digits of another script (read as a number by the views) is checked as well (W02-2)
+     */
+    @Test
+    public void testInitStateOfAnotherWorkgroupInOtherDigits( )
+    {
+        MockHttpServletRequest request = getUserRequest( );
+        StringBuilder sbArabicIndicDigits = new StringBuilder( );
+        for ( char c : Integer.toString( _otherState1.getId( ) ).toCharArray( ) )
+        {
+            sbArabicIndicDigits.append( (char) ( '\u0660' + ( c - '0' ) ) );
+        }
+        request.setParameter( "id_state", sbArabicIndicDigits.toString( ) );
+
+        assertThrows( AccessDeniedException.class, ( ) -> _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW ) );
+    }
+
     @Test
     public void testInitStateOfAnotherWorkgroup( )
     {
