@@ -96,6 +96,7 @@ import fr.paris.lutece.portal.service.admin.AdminUserService;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
+import fr.paris.lutece.portal.web.constants.Messages;
 import fr.paris.lutece.portal.service.message.MessageHtml;
 import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
@@ -154,6 +155,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String JSP_DO_REMOVE_ACTION = "jsp/admin/plugins/workflow/DoRemoveAction.jsp";
     private static final String JSP_DO_COPY_WORKFLOW = "jsp/admin/plugins/workflow/DoCopyWorkflow.jsp";
     private static final String JSP_DO_IMPORT_WORKFLOW = "jsp/admin/plugins/workflow/DoImportWorkflow.jsp";
+    private static final String JSP_CONFIRM_IMPORT_WORKFLOW = "jsp/admin/plugins/workflow/ConfirmImportWorkflow.jsp";
+    private static final String MARK_TOKEN_IMPORT_WORKFLOW = "token_import_workflow";
     private static final String JSP_DO_REMOVE_TASK = "jsp/admin/plugins/workflow/DoRemoveTask.jsp";
     private static final String JSP_DO_COPY_TASK = "jsp/admin/plugins/workflow/DoCopyTask.jsp";
     private static final String JSP_DO_COPY_STATE = "jsp/admin/plugins/workflow/DoCopyState.jsp";
@@ -528,6 +531,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         model.put( MARK_WORKFLOW_LIST, paginator.getPageItems( ) );
         model.put( MARK_PERMISSION_MANAGE_ADVANCED_PARAMETERS, bPermissionAdvancedParameter );
         model.put( SecurityTokenService.MARK_TOKEN , SecurityTokenService.getInstance( ).getToken( request, WorkflowUtils.CONSTANT_ACTION_MODIFY_WORKFLOW ) );
+        model.put( MARK_TOKEN_IMPORT_WORKFLOW, SecurityTokenService.getInstance( ).getToken( request, JSP_CONFIRM_IMPORT_WORKFLOW ) );
 
         setPageTitleProperty( PROPERTY_MANAGE_WORKFLOW_PAGE_TITLE );
 
@@ -3476,11 +3480,20 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     public String getConfirmImportWorkflow( HttpServletRequest request )
     {
         MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+
+        // the file is taken only from the import form of the workflow list, with its token
+        if ( !SecurityTokenService.getInstance( ).validate( request, JSP_CONFIRM_IMPORT_WORKFLOW ) )
+        {
+            _importWorkflowFileData = null;
+            return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_STOP );
+        }
+
         var importWorkflowFile = multipartRequest.getFile( PARAMETER_JSON_FILE );
-        if ( !importWorkflowFile.getName( ).isEmpty( ) )
+        if ( importWorkflowFile != null && !importWorkflowFile.getName( ).isEmpty( ) )
         {
             _importWorkflowFileData = importWorkflowFile.get( );
             UrlItem url = new UrlItem( JSP_DO_IMPORT_WORKFLOW );
+            url.addParameter( SecurityTokenService.PARAMETER_TOKEN, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_IMPORT_WORKFLOW ) );
             return AdminMessageService.getMessageUrl( (MultipartHttpServletRequest) request, MESSAGE_CONFIRM_COPY_WORKFLOW, url.getUrl( ),
                     AdminMessage.TYPE_CONFIRMATION );
         }
@@ -3490,6 +3503,13 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
     public String doImportWorkflow( HttpServletRequest request )
     {
+        // the import is confirmed only by the confirmation message of this import, with its token
+        if ( !SecurityTokenService.getInstance( ).validate( request, JSP_DO_IMPORT_WORKFLOW ) )
+        {
+            _importWorkflowFileData = null;
+            return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_STOP );
+        }
+
         try
         {
             if ( _importWorkflowFileData != null )

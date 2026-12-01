@@ -34,6 +34,8 @@
 package fr.paris.lutece.plugins.workflow.web;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Locale;
@@ -254,6 +256,23 @@ public class WorkflowJspBeanTest extends LuteceTestCase
         request.setParameter( "id_workflow", Integer.toString( _otherWorkflow.getId( ) ) );
 
         assertThrows( AccessDeniedException.class, ( ) -> _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW ) );
+    }
+
+    /**
+     * The import of a workflow kept in session is refused without the token of its confirmation (W01-1)
+     */
+    @Test
+    public void testDoImportWorkflowRefusedWithoutToken( ) throws ReflectiveOperationException
+    {
+        java.lang.reflect.Field field = WorkflowJspBean.class.getDeclaredField( "_importWorkflowFileData" );
+        field.setAccessible( true );
+        Object bean = ( (org.jboss.weld.proxy.WeldClientProxy) _bean ).getMetadata( ).getContextualInstance( );
+        field.set( bean, "{}".getBytes( java.nio.charset.StandardCharsets.UTF_8 ) );
+
+        String strUrl = _bean.doImportWorkflow( getRequest( null ) );
+
+        assertTrue( strUrl.contains( AdminMessageService.getMessageRelativeUrl( ) ), strUrl );
+        assertNull( field.get( bean ), "the file kept in session is forgotten" );
     }
 
     /**

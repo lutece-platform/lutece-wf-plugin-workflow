@@ -38,6 +38,7 @@
 			<@modalHeader modalTitle='#i18n{workflow.manage_workflow.buttonImport}' />
 			<@modalBody>
 				<@tform id='form-workflow-import' method='post' name='upload_workflow' action='jsp/admin/plugins/workflow/ConfirmImportWorkflow.jsp' enctype='multipart/form-data'>
+					<@input type='hidden' name='token' value='${token_import_workflow!}' />
 					<@formGroup labelFor='json_file' labelKey='#i18n{workflow.manage_workflow.labelImportFile}' helpKey='#i18n{workflow.manage_workflow.labelImportFile.help}' mandatory=true rows=2>
 						<@input type='file' name='json_file' id='json_file' accept=".json,application/json" />
 					</@formGroup>
