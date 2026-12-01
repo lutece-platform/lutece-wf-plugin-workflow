@@ -193,7 +193,8 @@ public class TaskComponentManager implements ITaskComponentManager
 
         if ( component != null )
         {
-            return component.doSaveConfig( request, locale, task );
+            // the configuration saved is the one of this task, whatever the parameters of the request
+            return component.doSaveConfig( TaskConfigRequest.of( request ), locale, task );
         }
 
         return null;
