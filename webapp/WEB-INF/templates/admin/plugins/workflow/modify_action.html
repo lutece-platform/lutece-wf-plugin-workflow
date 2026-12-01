@@ -162,6 +162,7 @@
 						<@modalBody>
 							<@tform id='form-add-prerequisite' action='jsp/admin/plugins/workflow/prerequisite/GetCreatePrerequisite.jsp'>
 								<@input type='hidden' name='id_action' value='${action.id}' />
+								<@input type='hidden' name='token' value='${token_create_prerequisite!}' />
 								<@formGroup rows=2 labelFor='prerequisite_type' labelKey='#i18n{workflow.modify_action.manage_prerequisite.columnTitle}' mandatory=true>
 									<@select name='prerequisite_type' id='prerequisite_type' items=list_prerequisite_type default_value='' />
 								</@formGroup>

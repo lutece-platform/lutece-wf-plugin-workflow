@@ -182,6 +182,15 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
 
         if ( !service.hasConfiguration( ) )
         {
+            // the creation is written at once: only when posted by the form of the action screen, with its token
+            if ( !"POST".equalsIgnoreCase( request.getMethod( ) )
+                    || !SecurityTokenService.getInstance( ).validate( request, JSP_URL_CREATE_PREREQUISITE ) )
+            {
+                AppLogService.info( "Prerequisite not created: request without the token of the action screen" );
+                redirect( response, getJspModifyActionPrerequisites( request, nIdAction ) );
+                return null;
+            }
+
             Prerequisite prerequisite = new Prerequisite( );
             prerequisite.setIdAction( nIdAction );
             prerequisite.setPrerequisiteType( strPrerequisiteType );
@@ -484,6 +493,18 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
      * @param nIdAction
      *            The id of the action of the prerequisite
      */
+    private static void redirect( HttpServletResponse response, String strUrl )
+    {
+        try
+        {
+            response.sendRedirect( strUrl );
+        }
+        catch( IOException e )
+        {
+            AppLogService.error( e.getMessage( ), e );
+        }
+    }
+
     private void putWorkflowContext( Map<String, Object> model, int nIdAction )
     {
         Action action = _actionService.findByPrimaryKey( nIdAction );

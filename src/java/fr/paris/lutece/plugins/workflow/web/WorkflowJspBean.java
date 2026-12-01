@@ -170,6 +170,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String TEMPLATE_MODIFY_STATE = "admin/plugins/workflow/modify_state.html";
     private static final String TEMPLATE_CREATE_ACTION = "admin/plugins/workflow/create_action.html";
     private static final String TEMPLATE_MODIFY_ACTION = "admin/plugins/workflow/modify_action.html";
+    private static final String JSP_GET_CREATE_PREREQUISITE = "jsp/admin/plugins/workflow/prerequisite/GetCreatePrerequisite.jsp";
+    private static final String MARK_TOKEN_CREATE_PREREQUISITE = "token_create_prerequisite";
     private static final String TEMPLATE_MODIFY_TASK = "admin/plugins/workflow/modify_task.html";
     private static final String TEMPLATE_MANAGE_ADVANCED_PARAMETERS = "admin/plugins/workflow/manage_advanced_parameters.html";
     private static final String TEMPLATE_MODIFY_REFLEXIVE_ACTION = "admin/plugins/workflow/modify_reflexive_action.html";
@@ -1678,6 +1680,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         model.put( SecurityTokenService.MARK_TOKEN , SecurityTokenService.getInstance( ).getToken( request, TEMPLATE_MODIFY_ACTION ) );
         model.put( MARK_TOKEN_CHANGE_ORDER_TASK, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_CHANGE_ORDER_TASK ) );
         model.put( MARK_TOKEN_UPDATE_TASK_ORDER, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_UPDATE_TASK_ORDER ) );
+        model.put( MARK_TOKEN_CREATE_PREREQUISITE, SecurityTokenService.getInstance( ).getToken( request, JSP_GET_CREATE_PREREQUISITE ) );
 
         HtmlTemplate template = AppTemplateService.getTemplate( TEMPLATE_MODIFY_ACTION, getLocale( ), model );
 
