@@ -72,6 +72,7 @@ import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.plugins.workflowcore.web.task.ITaskComponentManager;
+import fr.paris.lutece.portal.business.user.AdminUser;
 import fr.paris.lutece.portal.business.user.AdminUserHome;
 import fr.paris.lutece.portal.service.admin.AdminUserService;
 import fr.paris.lutece.portal.service.plugin.PluginService;
@@ -166,7 +167,7 @@ public class WorkflowProvider implements IWorkflowProvider
 
     /**
      * Tells whether the user may act on the resource in the workflow of an action: the permission VIEW on the current state of the resource and,
-     * when the state requires it, one of the workgroups the resource is assigned to (isAuthorized)
+     * when the state requires it, one of the workgroups the resource is assigned to (isAuthorized). Agents only.
      *
      * @param nIdResource
      *            the resource id
@@ -182,6 +183,13 @@ public class WorkflowProvider implements IWorkflowProvider
      */
     private boolean isAuthorizedOnResource( int nIdResource, String strResourceType, Action action, User user, Map<Integer, Boolean> mapAuthorizedWorkflows )
     {
+        // the permissions on the states and the workgroups are back office notions: they apply to the agents only (a user of the site keeps the
+        // checks of the action and of its prerequisites)
+        if ( !( user instanceof AdminUser ) )
+        {
+            return true;
+        }
+
         int nIdWorkflow = ( action.getWorkflow( ) != null ) ? action.getWorkflow( ).getId( ) : -1;
 
         if ( nIdWorkflow <= 0 )
