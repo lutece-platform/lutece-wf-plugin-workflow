@@ -128,8 +128,9 @@ public class WorkflowProvider implements IWorkflowProvider
     // @Override don't declare as Override to be compatible with older Lutece Core version
     public Collection<Action> getActions( int nIdResource, String strResourceType, Collection<Action> listActions, User user )
     {
-        listActions = listActions.stream( ).filter( a -> canActionBeProcessed( user, nIdResource, strResourceType, a.getId( ) ) )
-                .collect( Collectors.toList( ) );
+        Map<Integer, Boolean> mapAuthorizedWorkflows = new HashMap<>( );
+        listActions = listActions.stream( ).filter( a -> isAuthorizedOnResource( nIdResource, strResourceType, a, user, mapAuthorizedWorkflows )
+                && canActionBeProcessed( user, nIdResource, strResourceType, a.getId( ) ) ).collect( Collectors.toList( ) );
         return RBACService.getAuthorizedCollection( listActions, ActionResourceIdService.PERMISSION_VIEW, user );
     }
 
@@ -151,13 +152,51 @@ public class WorkflowProvider implements IWorkflowProvider
         for ( Entry<Integer, List<Action>> entry : mapActions.entrySet( ) )
         {
             List<Action> listActions = entry.getValue( );
-            listActions = listActions.stream( ).filter( a -> canActionBeProcessed( user, entry.getKey( ), strResourceType, a.getId( ) ) )
+            Map<Integer, Boolean> mapAuthorizedWorkflows = new HashMap<>( );
+            listActions = listActions.stream( )
+                    .filter( a -> isAuthorizedOnResource( entry.getKey( ), strResourceType, a, user, mapAuthorizedWorkflows )
+                            && canActionBeProcessed( user, entry.getKey( ), strResourceType, a.getId( ) ) )
                     .collect( Collectors.toList( ) );
             listActions = (List<Action>) RBACService.getAuthorizedCollection( listActions, ActionResourceIdService.PERMISSION_VIEW, user );
             mapActions.put( entry.getKey( ), listActions );
         }
 
         return mapActions;
+    }
+
+    /**
+     * Tells whether the user may act on the resource in the workflow of an action: the permission VIEW on the current state of the resource and,
+     * when the state requires it, one of the workgroups the resource is assigned to (isAuthorized)
+     *
+     * @param nIdResource
+     *            the resource id
+     * @param strResourceType
+     *            the resource type
+     * @param action
+     *            the action
+     * @param user
+     *            the user
+     * @param mapAuthorizedWorkflows
+     *            the answers already computed for this resource, by workflow id
+     * @return true if the user may act on the resource
+     */
+    private boolean isAuthorizedOnResource( int nIdResource, String strResourceType, Action action, User user, Map<Integer, Boolean> mapAuthorizedWorkflows )
+    {
+        int nIdWorkflow = ( action.getWorkflow( ) != null ) ? action.getWorkflow( ).getId( ) : -1;
+
+        if ( nIdWorkflow <= 0 )
+        {
+            Action actionStored = _actionService.findByPrimaryKey( action.getId( ) );
+            nIdWorkflow = ( actionStored != null && actionStored.getWorkflow( ) != null ) ? actionStored.getWorkflow( ).getId( ) : -1;
+        }
+
+        if ( nIdWorkflow <= 0 )
+        {
+            return false;
+        }
+
+        final int nIdWorkflowOfAction = nIdWorkflow;
+        return mapAuthorizedWorkflows.computeIfAbsent( nIdWorkflow, id -> isAuthorized( nIdResource, strResourceType, nIdWorkflowOfAction, user ) );
     }
 
     private boolean canActionBeProcessed( User user, int nIdResource, String strResourceType, int nIdAction )
@@ -411,7 +450,9 @@ public class WorkflowProvider implements IWorkflowProvider
         if ( user != null )
         {
             Action action = _actionService.findByPrimaryKey( nIdAction );
-            return canActionBeProcessed( user, nIdResource, strResourceType, nIdAction )
+            // the RBAC of the current state of the resource and the workgroups it is assigned to apply to its actions, as to its display
+            return action != null && isAuthorizedOnResource( nIdResource, strResourceType, action, user, new HashMap<>( ) )
+                    && canActionBeProcessed( user, nIdResource, strResourceType, nIdAction )
                     && RBACService.isAuthorized( action, ActionResourceIdService.PERMISSION_VIEW, user );
         }
 
