@@ -257,6 +257,42 @@ public class WorkflowJspBeanTest extends LuteceTestCase
     }
 
     /**
+     * The initialisation of the order of the actions requires the token, and keeps the states before of the actions (W02-1)
+     */
+    @Test
+    public void testDoUpdateActionOrderKeepsTheStatesBefore( ) throws AccessDeniedException
+    {
+        Action action = new Action( );
+        action.setName( "action order" );
+        action.setDescription( "description" );
+        action.setIcon( _icon );
+        action.setListIdStateBefore( List.of( _state1.getId( ) ) );
+        action.setStateAfter( _state2 );
+        action.setWorkflow( _workflow );
+        action.setOrder( 5 );
+        _actionService.create( action );
+
+        try
+        {
+            MockHttpServletRequest requestWithoutToken = getRequest( null );
+            requestWithoutToken.setParameter( "id_workflow", Integer.toString( _workflow.getId( ) ) );
+            assertThrows( AccessDeniedException.class, ( ) -> _bean.doUpdateActionOrder( requestWithoutToken ) );
+
+            MockHttpServletRequest request = getRequest( "jsp/admin/plugins/workflow/DoUpdateActionOrder.jsp" );
+            request.setParameter( "id_workflow", Integer.toString( _workflow.getId( ) ) );
+            _bean.doUpdateActionOrder( request );
+
+            Action stored = _actionService.findByPrimaryKey( action.getId( ) );
+            assertEquals( 1, stored.getOrder( ) );
+            assertEquals( List.of( _state1.getId( ) ), stored.getListIdStateBefore( ) );
+        }
+        finally
+        {
+            _actionService.remove( action.getId( ) );
+        }
+    }
+
+    /**
      * An id written with the digits of another script (read as a number by the views) is checked as well (W02-2)
      */
     @Test

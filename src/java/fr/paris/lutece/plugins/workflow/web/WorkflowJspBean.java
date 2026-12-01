@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -49,6 +50,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.iterators.EntrySetMapIterator;
@@ -148,6 +150,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String JSP_DO_CHANGE_ORDER_ACTION = "jsp/admin/plugins/workflow/DoChangeOrderAction.jsp";
     private static final String JSP_DO_CHANGE_ORDER_TASK = "jsp/admin/plugins/workflow/DoChangeOrderTask.jsp";
     private static final String JSP_DO_UPDATE_TASK_ORDER = "jsp/admin/plugins/workflow/DoUpdateTaskOrder.jsp";
+    private static final String JSP_DO_UPDATE_ACTION_ORDER = "jsp/admin/plugins/workflow/DoUpdateActionOrder.jsp";
     private static final String JSP_DO_REMOVE_ACTION = "jsp/admin/plugins/workflow/DoRemoveAction.jsp";
     private static final String JSP_DO_COPY_WORKFLOW = "jsp/admin/plugins/workflow/DoCopyWorkflow.jsp";
     private static final String JSP_DO_IMPORT_WORKFLOW = "jsp/admin/plugins/workflow/DoImportWorkflow.jsp";
@@ -3163,6 +3166,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
      */
     public String doUpdateActionOrder( HttpServletRequest request ) throws AccessDeniedException
     {
+        checkSecurityToken( request, JSP_DO_UPDATE_ACTION_ORDER );
+
         String strIdWorkflow = request.getParameter( PARAMETER_ID_WORKFLOW );
         int nIdWorkflow = WorkflowUtils.convertStringToInt( strIdWorkflow );
         Workflow workflow = null;
@@ -3177,7 +3182,24 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             throw new AccessDeniedException( LOG_WORKFLOW_NOT_FOUND + nIdWorkflow );
         }
 
-        _actionService.initializeActionOrder( nIdWorkflow );
+        // only the order of the actions changes: their states before and their linked actions are kept (ActionService.initializeActionOrder
+        // saves the actions without them, which removes them)
+        ActionFilter filter = new ActionFilter( );
+        filter.setIdWorkflow( nIdWorkflow );
+        List<Action> listActions = _actionService.getListActionByFilter( filter ).stream( ).filter( action -> !action.isAutomaticReflexiveAction( ) )
+                .sorted( Comparator.comparingInt( Action::getId ) ).collect( Collectors.toList( ) );
+        int nOrder = 1;
+
+        for ( Action action : listActions )
+        {
+            Action actionStored = _actionService.findByPrimaryKey( action.getId( ) );
+
+            if ( actionStored != null )
+            {
+                actionStored.setOrder( nOrder++ );
+                _actionService.updateActionWithoutStates( actionStored );
+            }
+        }
 
         return getJspModifyWorkflow( request, nIdWorkflow, PANE_ACTIONS );
     }
