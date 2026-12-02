@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -294,6 +295,59 @@ public class WorkflowJspBeanTest extends LuteceTestCase
     /**
      * The initialisation of the order of the actions requires the token, and keeps the states before of the actions (W02-1)
      */
+    /**
+     * Linked actions: the actions that can be linked are saved, the others are told by a message (before, they were dropped silently)
+     */
+    @Test
+    public void testRefusedLinkedActionsAreTold( ) throws AccessDeniedException
+    {
+        Action action = createAction( _workflow, "linked a" );
+        Action linkable = createAction( _workflow, "linked b" );
+        Action otherWorkflow = createAction( _otherWorkflow, "linked c" );
+
+        try
+        {
+            MockHttpServletRequest request = getRequest( "admin/plugins/workflow/modify_action.html" );
+            request.setParameter( "id_action", Integer.toString( action.getId( ) ) );
+            request.addParameter( "id_linked_action", Integer.toString( linkable.getId( ) ) );
+            request.addParameter( "id_linked_action", Integer.toString( otherWorkflow.getId( ) ) );
+
+            String strUrl = _bean.doModifyLinkedActions( request );
+
+            assertTrue( strUrl.contains( "AdminMessage" ), strUrl );
+            assertEquals( List.of( linkable.getId( ) ), new ArrayList<>( _actionService.getListIdsLinkedAction( action.getId( ) ) ) );
+
+            MockHttpServletRequest requestOk = getRequest( "admin/plugins/workflow/modify_action.html" );
+            requestOk.setParameter( "id_action", Integer.toString( action.getId( ) ) );
+            requestOk.addParameter( "id_linked_action", Integer.toString( linkable.getId( ) ) );
+
+            String strUrlOk = _bean.doModifyLinkedActions( requestOk );
+
+            assertFalse( strUrlOk.contains( "AdminMessage" ), strUrlOk );
+        }
+        finally
+        {
+            for ( Action a : new Action [ ] { action, linkable, otherWorkflow } )
+            {
+                _actionService.remove( a.getId( ) );
+            }
+        }
+    }
+
+    private Action createAction( Workflow workflow, String strName )
+    {
+        Action action = new Action( );
+        action.setName( strName );
+        action.setDescription( "description" );
+        action.setIcon( _icon );
+        action.setListIdStateBefore( List.of( ( workflow == _workflow ? _state1 : _otherState1 ).getId( ) ) );
+        action.setStateAfter( workflow == _workflow ? _state2 : _otherState2 );
+        action.setWorkflow( workflow );
+        action.setOrder( 1 );
+        _actionService.create( action );
+        return action;
+    }
+
     @Test
     public void testDoUpdateActionOrderKeepsTheStatesBefore( ) throws AccessDeniedException
     {

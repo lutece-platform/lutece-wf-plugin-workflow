@@ -288,6 +288,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     // MESSAGES
     private static final String MESSAGE_ERROR_INVALID_SECURITY_TOKEN = "workflow.message.error.invalidSecurityToken";
     private static final String MESSAGE_MANDATORY_FIELD = "workflow.message.mandatory.field";
+    private static final String MESSAGE_ACTION_NOT_LINKABLE = "workflow.message.linked_actions.action_not_linkable";
+    private static final String MESSAGE_LINKED_ACTIONS_REFUSED = "workflow.message.linked_actions.refused";
     private static final String MESSAGE_ERROR_AUTOMATIC_FIELD = "workflow.message.error.automatic.field";
     private static final String MESSAGE_CONFIRM_REMOVE_WORKFLOW = "workflow.message.confirm_remove_workflow";
     private static final String MESSAGE_CONFIRM_REMOVE_STATE = "workflow.message.confirm_remove_state";
@@ -1793,27 +1795,46 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             throw new AccessDeniedException( LOG_ACTION_NOT_FOUND + nIdAction );
         }
 
-        if ( !_workflowService.isDisplayTasksForm( nIdAction, getLocale( ) ) )
+        String strReturnUrl = getJspModifyAction( request, nIdAction, PANE_LINKED_ACTIONS );
+        String [ ] strIdsLinkedAction = request.getParameterValues( PARAMETER_ID_LINKED_ACTION );
+
+        if ( _workflowService.isDisplayTasksForm( nIdAction, getLocale( ) ) )
         {
-            Set<String> setAllowedIds = new HashSet<>( );
-            getAvailableActionsToLink( nIdAction, action.getWorkflow( ).getId( ) ).forEach( item -> setAllowedIds.add( item.getCode( ) ) );
-            getLinkedActions( nIdAction ).forEach( item -> setAllowedIds.add( item.getCode( ) ) );
-
-            Collection<Integer> listIdsLinkedAction = new LinkedHashSet<>( );
-            String [ ] strIdsLinkedAction = request.getParameterValues( PARAMETER_ID_LINKED_ACTION );
-
-            if ( ArrayUtils.isNotEmpty( strIdsLinkedAction ) )
-            {
-                Arrays.stream( strIdsLinkedAction ).filter( setAllowedIds::contains ).map( WorkflowUtils::convertStringToInt )
-                        .forEach( listIdsLinkedAction::add );
-            }
-
-            action.setListIdsLinkedAction( listIdsLinkedAction );
-            _actionService.removeLinkedActions( nIdAction );
-            _actionService.createLinkedActions( action );
+            // nothing is saved: an action with a task that requires a form cannot be linked
+            return ArrayUtils.isNotEmpty( strIdsLinkedAction )
+                    ? AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ACTION_NOT_LINKABLE, AdminMessage.TYPE_STOP, strReturnUrl )
+                    : strReturnUrl;
         }
 
-        return getJspModifyAction( request, nIdAction, PANE_LINKED_ACTIONS );
+        Set<String> setAllowedIds = new HashSet<>( );
+        getAvailableActionsToLink( nIdAction, action.getWorkflow( ).getId( ) ).forEach( item -> setAllowedIds.add( item.getCode( ) ) );
+        getLinkedActions( nIdAction ).forEach( item -> setAllowedIds.add( item.getCode( ) ) );
+
+        Collection<Integer> listIdsLinkedAction = new LinkedHashSet<>( );
+        boolean bRefused = false;
+
+        if ( ArrayUtils.isNotEmpty( strIdsLinkedAction ) )
+        {
+            for ( String strIdLinkedAction : strIdsLinkedAction )
+            {
+                if ( setAllowedIds.contains( strIdLinkedAction ) )
+                {
+                    listIdsLinkedAction.add( WorkflowUtils.convertStringToInt( strIdLinkedAction ) );
+                }
+                else
+                {
+                    bRefused = true;
+                }
+            }
+        }
+
+        action.setListIdsLinkedAction( listIdsLinkedAction );
+        _actionService.removeLinkedActions( nIdAction );
+        _actionService.createLinkedActions( action );
+
+        // the links that can be made are saved; the others (action with a task that requires a form, action of another workflow...) are told
+        return bRefused ? AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_LINKED_ACTIONS_REFUSED, AdminMessage.TYPE_WARNING, strReturnUrl )
+                : strReturnUrl;
     }
 
     /**
