@@ -72,7 +72,7 @@ final class TaskConfigRequest extends HttpServletRequestWrapper
 
         for ( Map.Entry<String, String [ ]> entry : request.getParameterMap( ).entrySet( ) )
         {
-            if ( !PROPERTY_ID_TASK.equalsIgnoreCase( entry.getKey( ) ) )
+            if ( !isIdTask( entry.getKey( ) ) )
             {
                 mapParameters.put( entry.getKey( ), entry.getValue( ) );
             }
@@ -84,6 +84,30 @@ final class TaskConfigRequest extends HttpServletRequestWrapper
         }
 
         return new TaskConfigRequest( request, Collections.unmodifiableMap( mapParameters ) );
+    }
+
+    /**
+     * Tells whether a parameter names the property idTask, also indexed, mapped or nested (idTask[0], idTask(x), idTask.y)
+     *
+     * @param strName
+     *            the name of the parameter
+     * @return true if it names idTask
+     */
+    static boolean isIdTask( String strName )
+    {
+        int nEnd = strName.length( );
+
+        for ( char c : new char [ ] { '[', '(', '.' } )
+        {
+            int nIndex = strName.indexOf( c );
+
+            if ( nIndex >= 0 && nIndex < nEnd )
+            {
+                nEnd = nIndex;
+            }
+        }
+
+        return PROPERTY_ID_TASK.equalsIgnoreCase( strName.substring( 0, nEnd ).trim( ) );
     }
 
     @Override

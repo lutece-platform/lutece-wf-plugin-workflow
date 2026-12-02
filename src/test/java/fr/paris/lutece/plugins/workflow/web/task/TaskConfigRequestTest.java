@@ -81,6 +81,8 @@ public class TaskConfigRequestTest
         request.addParameter( "id_task", "10" );
         request.addParameter( "idTask", "20" );
         request.addParameter( "IdTask", "21" );
+        request.addParameter( "idTask[0]", "22" );
+        request.addParameter( "idTask(x)", "23" );
         request.addParameter( "message", "hello" );
         Config config = new Config( );
         config.setIdTask( 10 );
