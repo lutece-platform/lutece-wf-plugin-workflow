@@ -154,6 +154,24 @@ WorkflowService.getInstance().doProcessAction(idResource, "MY_RESOURCE_TYPE",
 ```
 
 
+## Upgrade to 7.1.0
+
+An agent is offered, and may execute, the workflow actions of a resource only when the agent holds the permission `VIEW` on the current state of the resource (`WORKFLOW_STATE_TYPE`) and, when this state requires an assigned workgroup, belongs to one of the workgroups of the resource or holds `VIEW_ALL_WORKGROUP` on the state. Before 7.1.0 these checks applied to the display of the resources only.
+
+No upgrade script grants this permission. Before deploying, give the permission `VIEW` on the states their actions start from (or on all the states) to the roles whose agents process workflow actions, otherwise these agents no longer see their actions. The users of the site (front office) and the automatic actions are not concerned.
+
+This read-only query lists the roles that hold a permission on actions and no permission to view a state; a role that can view some states only also loses its actions on the other states:
+
+```
+
+SELECT DISTINCT ra.role_key
+FROM core_admin_role_resource ra
+WHERE ra.resource_type = 'WORKFLOW_ACTION_TYPE'
+AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource rs
+    WHERE rs.role_key = ra.role_key AND rs.resource_type = 'WORKFLOW_STATE_TYPE' AND rs.permission IN ( 'VIEW', '*' ) );
+
+```
+
 [Maven documentation and reports](https://dev.lutece.paris.fr/plugins/plugin-workflow/)
 
 

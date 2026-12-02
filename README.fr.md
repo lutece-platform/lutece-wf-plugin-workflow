@@ -154,6 +154,24 @@ WorkflowService.getInstance().doProcessAction(idResource, "MY_RESOURCE_TYPE",
 ```
 
 
+## Mise à jour vers 7.1.0
+
+Les actions du workflow d'une ressource ne sont proposées à un agent, et exécutables par lui, que s'il a la permission `VIEW` sur l'état courant de la ressource (`WORKFLOW_STATE_TYPE`) et, quand cet état exige un groupe de travail affecté, s'il appartient à l'un des groupes de travail de la ressource ou a la permission `VIEW_ALL_WORKGROUP` sur l'état. Avant la 7.1.0, ces contrôles ne s'appliquaient qu'à l'affichage des ressources.
+
+Aucun script de mise à jour ne donne cette permission. Avant de déployer, donnez la permission `VIEW` sur les états de départ de leurs actions (ou sur tous les états) aux rôles dont les agents traitent des actions de workflow ; sinon ces agents ne voient plus leurs actions. Les usagers du site (front office) et les actions automatiques ne sont pas concernés.
+
+Cette requête, en lecture seule, liste les rôles qui ont une permission sur les actions et aucune permission de voir un état ; un rôle qui ne voit que certains états perd aussi ses actions sur les autres états :
+
+```
+
+SELECT DISTINCT ra.role_key
+FROM core_admin_role_resource ra
+WHERE ra.resource_type = 'WORKFLOW_ACTION_TYPE'
+AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource rs
+    WHERE rs.role_key = ra.role_key AND rs.resource_type = 'WORKFLOW_STATE_TYPE' AND rs.permission IN ( 'VIEW', '*' ) );
+
+```
+
 [Maven documentation and reports](https://dev.lutece.paris.fr/plugins/plugin-workflow/)
 
 
