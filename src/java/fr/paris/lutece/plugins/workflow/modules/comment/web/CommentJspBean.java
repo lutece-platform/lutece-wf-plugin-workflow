@@ -37,6 +37,7 @@ import fr.paris.lutece.api.user.User;
 import fr.paris.lutece.plugins.workflow.modules.comment.business.CommentValue;
 import fr.paris.lutece.plugins.workflow.modules.comment.service.CommentResourceIdService;
 import fr.paris.lutece.plugins.workflow.modules.comment.service.ICommentValueService;
+import fr.paris.lutece.plugins.workflow.service.WorkflowProvider;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceHistory;
 import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistoryService;
@@ -107,6 +108,8 @@ public class CommentJspBean extends MVCAdminJspBean
     private ITaskService _taskService;
     @Inject
     private ITaskComponentManager _taskComponentManager;
+    @Inject
+    private WorkflowProvider _workflowProvider;
 
     /**
      * Gets the confirmation page to remove a comment
@@ -121,6 +124,8 @@ public class CommentJspBean extends MVCAdminJspBean
      */
     public String getConfirmRemoveComment( HttpServletRequest request ) throws AccessDeniedException, UnsupportedEncodingException
     {
+        checkUserAuthorizedOnResource( request );
+
         if ( findCommentValue( request ) == null )
         {
             // already deleted (page of the browser history, second tab)
@@ -163,6 +168,8 @@ public class CommentJspBean extends MVCAdminJspBean
         {
             throw new AccessDeniedException( ERROR_INVALID_TOKEN );
         }
+
+        checkUserAuthorizedOnResource( request );
 
         if ( findCommentValue( request ) == null )
         {
@@ -239,6 +246,35 @@ public class CommentJspBean extends MVCAdminJspBean
         }
 
         return strReturnUrl;
+    }
+
+    /**
+     * Checks that the connected agent may see the resource of an existing history line in its workflow: the permission to view the state of the
+     * resource and, when the state requires it, one of its workgroups (as for its actions). A history line that no longer exists (comment already
+     * deleted with it) is let through, for the message of the caller.
+     *
+     * @param request
+     *            the request
+     * @throws AccessDeniedException
+     *             if the agent may not see the resource of the history line
+     */
+    private void checkUserAuthorizedOnResource( HttpServletRequest request ) throws AccessDeniedException
+    {
+        int nIdHistory = WorkflowUtils.convertStringToInt( request.getParameter( PARAMETER_ID_HISTORY ) );
+        ResourceHistory resourceHistory = ( nIdHistory > 0 ) ? _resourceHistoryService.findByPrimaryKey( nIdHistory ) : null;
+
+        if ( resourceHistory == null )
+        {
+            return;
+        }
+
+        AdminUser user = AdminUserService.getAdminUser( request );
+
+        if ( resourceHistory.getWorkflow( ) == null || user == null || !_workflowProvider.isAuthorized( resourceHistory.getIdResource( ),
+                resourceHistory.getResourceType( ), resourceHistory.getWorkflow( ).getId( ), (User) user ) )
+        {
+            throw new AccessDeniedException( "The connected user is not allowed to delete this comment" );
+        }
     }
 
     /**

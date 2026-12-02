@@ -112,10 +112,8 @@ public class CommentValue implements RBACResource
     @Override
     public String getResourceId( )
     {
-        StringBuilder sb = new StringBuilder( _nIdResourceHistory );
-        sb.append( SEPARATOR ).append( _nIdTask );
-
-        return sb.toString( );
+        // <id of the history line>-<id of the task> (new StringBuilder( int ) set a capacity, the id was "-<id of the task>")
+        return _nIdResourceHistory + SEPARATOR + _nIdTask;
     }
 
     @Override
