@@ -33,30 +33,18 @@
  */
 package fr.paris.lutece.plugins.workflow.web.task;
 
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import fr.paris.lutece.portal.web.upload.MultipartHttpServletRequest;
+import fr.paris.lutece.plugins.workflow.web.RequestWithoutProperty;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 
 /**
- * The request given to the task components to save the configuration of a task: without the parameter naming the identifier of the
- * configuration (idTask). The components populate the configuration they loaded for the task checked by the workflow screens; a parameter
- * idTask would make them write the configuration of another task, of a workflow of another workgroup.
+ * The request given to a task component to save its configuration: without the parameter idTask, the task being the one checked by the screen
  */
-final class TaskConfigRequest extends HttpServletRequestWrapper
+final class TaskConfigRequest
 {
     static final String PROPERTY_ID_TASK = "idTask";
 
-    private final Map<String, String [ ]> _mapParameters;
-
-    private TaskConfigRequest( HttpServletRequest request, Map<String, String [ ]> mapParameters )
+    private TaskConfigRequest( )
     {
-        super( request );
-        _mapParameters = mapParameters;
     }
 
     /**
@@ -68,26 +56,11 @@ final class TaskConfigRequest extends HttpServletRequestWrapper
      */
     static HttpServletRequest of( HttpServletRequest request )
     {
-        Map<String, String [ ]> mapParameters = new LinkedHashMap<>( );
-
-        for ( Map.Entry<String, String [ ]> entry : request.getParameterMap( ).entrySet( ) )
-        {
-            if ( !isIdTask( entry.getKey( ) ) )
-            {
-                mapParameters.put( entry.getKey( ), entry.getValue( ) );
-            }
-        }
-
-        if ( request instanceof MultipartHttpServletRequest multipartRequest )
-        {
-            return new MultipartHttpServletRequest( request, multipartRequest.getFileListMap( ), mapParameters );
-        }
-
-        return new TaskConfigRequest( request, Collections.unmodifiableMap( mapParameters ) );
+        return RequestWithoutProperty.of( request, PROPERTY_ID_TASK );
     }
 
     /**
-     * Tells whether a parameter names the property idTask, also indexed, mapped or nested (idTask[0], idTask(x), idTask.y)
+     * Tells whether a parameter names the property idTask, also indexed, mapped or nested (idTask[0], idTask(x), idTask.y, id_task[0])
      *
      * @param strName
      *            the name of the parameter
@@ -95,44 +68,6 @@ final class TaskConfigRequest extends HttpServletRequestWrapper
      */
     static boolean isIdTask( String strName )
     {
-        int nEnd = strName.length( );
-
-        for ( char c : new char [ ] { '[', '(', '.' } )
-        {
-            int nIndex = strName.indexOf( c );
-
-            if ( nIndex >= 0 && nIndex < nEnd )
-            {
-                nEnd = nIndex;
-            }
-        }
-
-        return PROPERTY_ID_TASK.equalsIgnoreCase( strName.substring( 0, nEnd ).trim( ) );
-    }
-
-    @Override
-    public Map<String, String [ ]> getParameterMap( )
-    {
-        return _mapParameters;
-    }
-
-    @Override
-    public String getParameter( String strName )
-    {
-        String [ ] values = _mapParameters.get( strName );
-
-        return ( values == null || values.length == 0 ) ? null : values [0];
-    }
-
-    @Override
-    public String [ ] getParameterValues( String strName )
-    {
-        return _mapParameters.get( strName );
-    }
-
-    @Override
-    public Enumeration<String> getParameterNames( )
-    {
-        return Collections.enumeration( _mapParameters.keySet( ) );
+        return RequestWithoutProperty.namesProperty( strName, PROPERTY_ID_TASK );
     }
 }

@@ -49,6 +49,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
+import fr.paris.lutece.plugins.workflow.web.RequestWithoutProperty;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.prerequisite.IPrerequisiteConfig;
@@ -81,6 +82,7 @@ import fr.paris.lutece.util.url.UrlItem;
 @Named
 public class PrerequisiteJspBean extends PluginAdminPageJspBean
 {
+    private static final String PROPERTY_ID_PREREQUISITE = "idPrerequisite";
     private static final long serialVersionUID = 2375784363589766595L;
     private static final String MESSAGE_CONFIRM_REMOVE_PREREQUISITE = "workflow.modify_action.manage_prerequisite.confirmRemovePrerequisite";
     private static final String MARK_PREREQUISITE_TYPE = "prerequisite_type";
@@ -269,7 +271,8 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
 
                 if ( config != null )
                 {
-                    BeanUtil.populate( config, request );
+                    // without idPrerequisite: set after the creation, and an indexed form would make the population fail
+                    BeanUtil.populate( config, RequestWithoutProperty.of( request, PROPERTY_ID_PREREQUISITE ) );
 
                     Set<ConstraintViolation<IPrerequisiteConfig>> listErrors = validate( config );
 
@@ -408,7 +411,8 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
                 _prerequisiteManagementService.createPrerequisiteConfiguration( config, service );
             }
 
-            BeanUtil.populate( config, request );
+            // without idPrerequisite: an indexed form (idPrerequisite[0], id_prerequisite(x)) would make the population fail
+            BeanUtil.populate( config, RequestWithoutProperty.of( request, PROPERTY_ID_PREREQUISITE ) );
             // the configuration saved is the one of the prerequisite checked by init, whatever the parameters (idPrerequisite, id__prerequisite...)
             config.setIdPrerequisite( nIdPrerequisite );
             config.setPrerequisiteType( prerequisite.getPrerequisiteType( ) );
