@@ -54,9 +54,11 @@
 				<@tabLink tabClass='ms-auto d-flex align-items-center pe-2'>
 					<#switch pane>
 					<#case 'pane-states'>
+						<@aButton href='jsp/admin/plugins/workflow/DoUpdateStateOrder.jsp?id_workflow=${workflow.id}&token=${token_update_state_order!}' color='light' class='me-1' buttonIcon='arrows-sort' title='#i18n{workflow.modify_workflow.init_order}' hideTitle=['all'] />
 						<@aButton href='jsp/admin/plugins/workflow/CreateState.jsp?id_workflow=${workflow.id}' color='primary'  buttonIcon='plus' title='#i18n{workflow.modify_workflow.manage_state.button_insert_state}' hideTitle=['xs','sm'] />
 						<#break>
 					<#case 'pane-actions'>
+						<@aButton href='jsp/admin/plugins/workflow/DoUpdateActionOrder.jsp?id_workflow=${workflow.id}&token=${token_update_action_order!}' color='light' class='me-1' buttonIcon='arrows-sort' title='#i18n{workflow.modify_workflow.init_order}' hideTitle=['all'] />
 						<@aButton href='jsp/admin/plugins/workflow/CreateAction.jsp?id_workflow=${workflow.id}' color='primary'  buttonIcon='plus' title='#i18n{workflow.modify_workflow.manage_action.button_insert_action}' hideTitle=['xs','sm'] />
 						<#break>
 					<#case 'pane-graph'>

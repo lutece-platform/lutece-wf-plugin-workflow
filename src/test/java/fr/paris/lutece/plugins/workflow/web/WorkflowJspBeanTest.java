@@ -259,6 +259,22 @@ public class WorkflowJspBeanTest extends LuteceTestCase
     }
 
     /**
+     * The initialisation of the order of the states requires the token (W02-1)
+     */
+    @Test
+    public void testDoUpdateStateOrderNeedsTheToken( ) throws AccessDeniedException
+    {
+        MockHttpServletRequest requestWithoutToken = getRequest( null );
+        requestWithoutToken.setParameter( "id_workflow", Integer.toString( _workflow.getId( ) ) );
+        assertThrows( AccessDeniedException.class, ( ) -> _bean.doUpdateStateOrder( requestWithoutToken ) );
+        assertEquals( 2, _stateDAO.load( _state2.getId( ) ).getOrder( ) );
+
+        MockHttpServletRequest request = getRequest( "jsp/admin/plugins/workflow/DoUpdateStateOrder.jsp" );
+        request.setParameter( "id_workflow", Integer.toString( _workflow.getId( ) ) );
+        _bean.doUpdateStateOrder( request );
+    }
+
+    /**
      * The import of a workflow kept in session is refused without the token of its confirmation (W01-1)
      */
     @Test

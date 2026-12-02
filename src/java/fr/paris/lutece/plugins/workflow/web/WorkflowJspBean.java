@@ -152,6 +152,9 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String JSP_DO_CHANGE_ORDER_TASK = "jsp/admin/plugins/workflow/DoChangeOrderTask.jsp";
     private static final String JSP_DO_UPDATE_TASK_ORDER = "jsp/admin/plugins/workflow/DoUpdateTaskOrder.jsp";
     private static final String JSP_DO_UPDATE_ACTION_ORDER = "jsp/admin/plugins/workflow/DoUpdateActionOrder.jsp";
+    private static final String JSP_DO_UPDATE_STATE_ORDER = "jsp/admin/plugins/workflow/DoUpdateStateOrder.jsp";
+    private static final String MARK_TOKEN_UPDATE_STATE_ORDER = "token_update_state_order";
+    private static final String MARK_TOKEN_UPDATE_ACTION_ORDER = "token_update_action_order";
     private static final String JSP_DO_REMOVE_ACTION = "jsp/admin/plugins/workflow/DoRemoveAction.jsp";
     private static final String JSP_DO_COPY_WORKFLOW = "jsp/admin/plugins/workflow/DoCopyWorkflow.jsp";
     private static final String JSP_DO_IMPORT_WORKFLOW = "jsp/admin/plugins/workflow/DoImportWorkflow.jsp";
@@ -715,6 +718,9 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         // Add CSRF Token
         model.put( SecurityTokenService.MARK_TOKEN , SecurityTokenService.getInstance( ).getToken( request, TEMPLATE_MODIFY_WORKFLOW ) );
         model.put( MARK_TOKEN_CHANGE_ORDER_STATE, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_CHANGE_ORDER_STATE ) );
+        // the initialisation of the order of the states and of the actions, offered by the buttons of the tabs
+        model.put( MARK_TOKEN_UPDATE_STATE_ORDER, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_UPDATE_STATE_ORDER ) );
+        model.put( MARK_TOKEN_UPDATE_ACTION_ORDER, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_UPDATE_ACTION_ORDER ) );
         model.put( MARK_TOKEN_CHANGE_ORDER_ACTION, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_CHANGE_ORDER_ACTION ) );
         model.put( MARK_STATUS_TOKEN, SecurityTokenService.getInstance( ).getToken( request, WorkflowUtils.CONSTANT_ACTION_MODIFY_WORKFLOW ) );
 
@@ -3140,6 +3146,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
      */
     public String doUpdateStateOrder( HttpServletRequest request ) throws AccessDeniedException
     {
+        checkSecurityToken( request, JSP_DO_UPDATE_STATE_ORDER );
+
         String strIdWorkflow = request.getParameter( PARAMETER_ID_WORKFLOW );
         int nIdWorkflow = WorkflowUtils.convertStringToInt( strIdWorkflow );
         Workflow workflow = null;
