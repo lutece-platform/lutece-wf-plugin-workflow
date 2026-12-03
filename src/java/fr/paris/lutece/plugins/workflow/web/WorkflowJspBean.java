@@ -2932,6 +2932,11 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         int nIdState = WorkflowUtils.convertStringToInt( strIdState );
         State stateInit = _stateService.findByPrimaryKey( nIdState );
 
+        if ( ( stateInit == null ) || ( stateInit.getWorkflow( ) == null ) )
+        {
+            return getJspManageWorkflow( request );
+        }
+
         State stateToCopy = copyStateMethod( request, stateInit );
 
         // get all the actions of the workflow to copy
@@ -3293,6 +3298,12 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         Locale locale = AdminUserService.getLocale( request );
         int nIdState = Integer.parseInt( strIdState );
         State state = _stateService.findByPrimaryKey( nIdState );
+
+        if ( ( state == null ) || ( state.getWorkflow( ) == null ) )
+        {
+            return getManageWorkflow( request );
+        }
+
         Map<String, Object> model = new HashMap<>( );
 
         List<Action> listActions = getAutomaticReflexiveActionsFromState( nIdState );
@@ -3363,6 +3374,13 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
 
         int nIdState = Integer.parseInt( strIdState );
+        State state = _stateService.findByPrimaryKey( nIdState );
+
+        if ( ( state == null ) || ( state.getWorkflow( ) == null ) )
+        {
+            return getJspManageWorkflow( request );
+        }
+
         Locale locale = AdminUserService.getLocale( request );
         List<Action> listActions = getAutomaticReflexiveActionsFromState( nIdState );
         Action action;
@@ -3376,7 +3394,6 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             List<Icon> listIcons = _iconService.getListIcons( );
             action = new Action( );
 
-            State state = _stateService.findByPrimaryKey( nIdState );
             //action.setStateBefore( state );
             List<Integer> lstStateBefore = Arrays.asList( state.getId( ) );
             action.setListIdStateBefore( lstStateBefore );
@@ -3508,8 +3525,6 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
     public String getConfirmImportWorkflow( HttpServletRequest request )
     {
-        MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-
         // the file is taken only from the import form of the workflow list, with its token
         if ( !SecurityTokenService.getInstance( ).validate( request, JSP_CONFIRM_IMPORT_WORKFLOW ) )
         {
@@ -3517,17 +3532,17 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_STOP );
         }
 
-        var importWorkflowFile = multipartRequest.getFile( PARAMETER_JSON_FILE );
-        if ( importWorkflowFile != null && !importWorkflowFile.getName( ).isEmpty( ) )
+        // A request that is not a file upload (a plain GET of the URL) carries no file: it is answered like an empty selection
+        var importWorkflowFile = ( request instanceof MultipartHttpServletRequest multipartRequest ) ? multipartRequest.getFile( PARAMETER_JSON_FILE ) : null;
+        if ( ( importWorkflowFile != null ) && StringUtils.isNotEmpty( importWorkflowFile.getName( ) ) )
         {
             _importWorkflowFileData = importWorkflowFile.get( );
             UrlItem url = new UrlItem( JSP_DO_IMPORT_WORKFLOW );
             url.addParameter( SecurityTokenService.PARAMETER_TOKEN, SecurityTokenService.getInstance( ).getToken( request, JSP_DO_IMPORT_WORKFLOW ) );
-            return AdminMessageService.getMessageUrl( (MultipartHttpServletRequest) request, MESSAGE_CONFIRM_COPY_WORKFLOW, url.getUrl( ),
-                    AdminMessage.TYPE_CONFIRMATION );
+            return AdminMessageService.getMessageUrl( request, MESSAGE_CONFIRM_COPY_WORKFLOW, url.getUrl( ), AdminMessage.TYPE_CONFIRMATION );
         }
         UrlItem url = new UrlItem( JSP_MANAGE_WORKFLOW );
-        return AdminMessageService.getMessageUrl( (MultipartHttpServletRequest) request, ERROR_NO_FILE_SELECTED, url.getUrl( ), AdminMessage.TYPE_ERROR );
+        return AdminMessageService.getMessageUrl( request, ERROR_NO_FILE_SELECTED, url.getUrl( ), AdminMessage.TYPE_ERROR );
     }
 
     public String doImportWorkflow( HttpServletRequest request )

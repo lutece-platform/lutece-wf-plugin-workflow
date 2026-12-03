@@ -482,4 +482,56 @@ public class WorkflowJspBeanTest extends LuteceTestCase
             _actionService.remove( action.getId( ) );
         }
     }
+
+    @Test
+    public void testDoCopyStateOfAnUnknownStateReturnsToTheList( ) throws Exception
+    {
+        MockHttpServletRequest request = getUserRequest( );
+        request.setParameter( "id_state", "999999" );
+        _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW );
+        request.setParameter( SecurityTokenService.PARAMETER_TOKEN, _securityTokenService.getToken( request, "jsp/admin/plugins/workflow/DoCopyState.jsp" ) );
+
+        String strUrl = _bean.doCopyState( request );
+
+        assertTrue( strUrl.endsWith( "jsp/admin/plugins/workflow/ManageWorkflow.jsp" ), strUrl );
+    }
+
+    @Test
+    public void testGetModifyReflexiveActionOfAnUnknownStateShowsTheList( ) throws AccessDeniedException
+    {
+        MockHttpServletRequest request = getUserRequest( );
+        request.setParameter( "id_state", "999999" );
+        _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW );
+
+        assertNotNull( _bean.getModifyReflexiveAction( request ) );
+    }
+
+    @Test
+    public void testDoAddTaskToReflexiveActionOfAnUnknownStateReturnsToTheList( ) throws AccessDeniedException
+    {
+        MockHttpServletRequest request = getUserRequest( );
+        request.setParameter( "id_state", "999999" );
+        _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW );
+        request.setParameter( SecurityTokenService.PARAMETER_TOKEN,
+                _securityTokenService.getToken( request, "admin/plugins/workflow/modify_reflexive_action.html" ) );
+
+        String strUrl = _bean.doAddTaskToReflexiveAction( request );
+
+        assertTrue( strUrl.endsWith( "jsp/admin/plugins/workflow/ManageWorkflow.jsp" ), strUrl );
+    }
+
+    @Test
+    public void testGetConfirmImportWorkflowWithoutFileShowsAnError( ) throws AccessDeniedException
+    {
+        MockHttpServletRequest request = getUserRequest( );
+        _bean.init( request, WorkflowJspBean.RIGHT_MANAGE_WORKFLOW );
+        // a request that passes the token check but is not a file upload
+        request.setParameter( SecurityTokenService.PARAMETER_TOKEN,
+                _securityTokenService.getToken( request, "jsp/admin/plugins/workflow/ConfirmImportWorkflow.jsp" ) );
+
+        String strUrl = _bean.getConfirmImportWorkflow( request );
+
+        assertTrue( strUrl.endsWith( AdminMessageService.getMessageRelativeUrl( ) ), strUrl );
+        assertEquals( AdminMessage.TYPE_ERROR, AdminMessageService.getMessage( request ).getType( ) );
+    }
 }
