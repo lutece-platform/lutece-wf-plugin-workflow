@@ -71,7 +71,7 @@ public class ResourceHistoryDAO implements IResourceHistoryDAO
     private static final String SQL_QUERY_DELETE = "DELETE FROM workflow_resource_history  WHERE id_history=?";
     private static final String SQL_QUERY_DELETE_BY_LIST_ID_RESOURCE = "DELETE FROM workflow_resource_history WHERE id_workflow = ? AND resource_type = ? AND id_resource IN (?";
     private static final String SQL_QUERY_SELECT_LIST_ID_HISTORY_BY_LIST_ID_RESOURCE_AND_TYPE = "SELECT id_history FROM workflow_resource_history WHERE id_workflow = ? AND resource_type = ? AND id_resource IN (?";
-    private static final String SQL_QUERY_SELECT_BY_FILTER = "SELECT wh.id_history, wh.id_resource,wh. resource_type, wh.id_workflow, wh.id_action, wh.creation_date, wh.user_access_code, a.name, a.description, a.is_automatic, a.is_mass_action, a.display_order, a.is_automatic_reflexive_action, user.email, user.first_name, user.last_name, user.realm  FROM workflow_resource_history wh left join workflow_action a on ( wh.id_action=a.id_action) left join workflow_resource_user_history user on (wh.id_history=user.id_history) ";
+    private static final String SQL_QUERY_SELECT_BY_FILTER = "SELECT wh.id_history, wh.id_resource,wh. resource_type, wh.id_workflow, wh.id_action, wh.creation_date, wh.user_access_code, a.name, a.description, a.is_automatic, a.is_mass_action, a.display_order, a.is_automatic_reflexive_action, uh.email, uh.first_name, uh.last_name, uh.realm  FROM workflow_resource_history wh left join workflow_action a on ( wh.id_action=a.id_action) left join workflow_resource_user_history uh on (wh.id_history=uh.id_history) ";
     private static final String SQL_QUERY_SELECT_ID_HISTORY_BY_FILTER = "SELECT wh.id_history FROM workflow_resource_history wh";
     private static final String SQL_QUERY_SELECT_BY_LIST_HISTORY = SQL_QUERY_SELECT_BY_FILTER + " WHERE wh.id_history IN (?";
     private static final String SQL_CLOSE_PARENTHESIS = " ) ";
@@ -82,6 +82,8 @@ public class ResourceHistoryDAO implements IResourceHistoryDAO
     private static final String SQL_FILTER_RESOURCE_TYPE = " wh.resource_type = ? ";
     private static final String SQL_FILTER_USER_ACCESS_CODE = " wh.user_access_code = ? ";
     private static final String SQL_FILTER_LIST_RESOURCES = " wh.id_resource IN ( ";
+    // Number of the columns of the action read by dataToActionObject, before the columns of the user
+    private static final int NB_ACTION_COLUMNS = 6;
     private static final String SQL_QUERY_UPDATE = "UPDATE workflow_resource_history SET user_access_code = ? WHERE id_history = ? ";
 
     /**
@@ -397,7 +399,7 @@ public class ResourceHistoryDAO implements IResourceHistoryDAO
             ResourceUserHistory resourceUserHistory = new ResourceUserHistory( );
             resourceUserHistory.setUserAccessCode( resourceHistory.getUserAccessCode( ) );
             resourceUserHistory.setIdHistory( ( resourceHistory.getId( ) ) );
-            resourceHistory.setResourceUserHistory( dataToUserObject( daoUtil, resourceUserHistory, nPos ) );
+            resourceHistory.setResourceUserHistory( dataToUserObject( daoUtil, resourceUserHistory, nPos + NB_ACTION_COLUMNS ) );
         }
         return resourceHistory;
     }
