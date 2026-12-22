@@ -55,7 +55,7 @@ import fr.paris.lutece.portal.service.util.AppLogService;
 @Named( "workflow.taskArchive" )
 public class TaskArchive extends SimpleTask
 {
-    private static final String MESSAGE_TASK_TITLE = "module.workflow.archive.task.task_title";
+    private static final String MESSAGE_TASK_TITLE = "module.workflow.archive.task_title";
 
     @Inject
     private IArchiveService _archiveService;
