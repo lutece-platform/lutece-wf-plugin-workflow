@@ -49,12 +49,14 @@ import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistorySer
 import fr.paris.lutece.plugins.workflowcore.service.task.SimpleTask;
 import fr.paris.lutece.portal.service.daemon.AppDaemonService;
 import fr.paris.lutece.portal.service.i18n.I18nService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Dependent
 @Named( "workflow.taskArchive" )
 public class TaskArchive extends SimpleTask
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String MESSAGE_TASK_TITLE = "module.workflow.archive.task_title";
 
     @Inject
@@ -73,7 +75,7 @@ public class TaskArchive extends SimpleTask
         ArchiveConfig config = _archiveService.loadConfig( this );
         if ( config == null )
         {
-            AppLogService.error( "No config for archive task: " + getId( ) );
+            LOGGER.error( "No config for archive task: " + getId( ) );
             return;
         }
 

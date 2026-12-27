@@ -61,12 +61,14 @@ import fr.paris.lutece.plugins.workflowcore.service.task.TaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.WorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.enterprise.inject.spi.CDI;
 
 public class ArchiveDaemon extends Daemon
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private IWorkflowService _workflowService = CDI.current( ).select( IWorkflowService.class, NamedLiteral.of( WorkflowService.BEAN_SERVICE ) ).get( );
     private IActionService _actionService = CDI.current( ).select( IActionService.class, NamedLiteral.of( ActionService.BEAN_SERVICE ) ).get( );
     private ITaskService _taskService = CDI.current( ).select( ITaskService.class, NamedLiteral.of( TaskService.BEAN_SERVICE ) ).get( );
@@ -114,7 +116,7 @@ public class ArchiveDaemon extends Daemon
                     ArchiveConfig config = _archiveService.loadConfig( task );
                     if ( config == null )
                     {
-                        AppLogService.error( "No config for archive task: " + task.getId( ) );
+                        LOGGER.error( "No config for archive task: " + task.getId( ) );
                         continue;
                     }
                     for ( ResourceWorkflow resourceWorkflow : listResource )

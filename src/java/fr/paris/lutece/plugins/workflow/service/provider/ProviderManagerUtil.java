@@ -38,7 +38,8 @@ import fr.paris.lutece.plugins.workflowcore.service.provider.IProviderManager;
 
 import org.apache.commons.lang3.StringUtils;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.ResolutionException;
 import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.enterprise.inject.spi.CDI;
@@ -49,6 +50,7 @@ import jakarta.enterprise.inject.spi.CDI;
  */
 public final class ProviderManagerUtil
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String SEPARATOR = ".@.";
 
     /**
@@ -92,14 +94,14 @@ public final class ProviderManagerUtil
         }
         catch( IllegalArgumentException e )
         {
-            AppLogService.info( "Unable to retrieve the provider manager IProviderManager '{}'", strProviderManagerId );
-            AppLogService.debug("Unable to retrieve the provider manager '{}'", strProviderManagerId, e);
+            LOGGER.info( "Unable to retrieve the provider manager IProviderManager '{}'", strProviderManagerId );
+            LOGGER.debug("Unable to retrieve the provider manager '{}'", strProviderManagerId, e);
         }
         catch( ResolutionException e )
         {
-            AppLogService.error( "No provider manager IProviderManager named '{}' (unknown or ambiguous bean): the configurations that reference it are ignored",
+            LOGGER.error( "No provider manager IProviderManager named '{}' (unknown or ambiguous bean): the configurations that reference it are ignored",
                     strProviderManagerId );
-            AppLogService.debug( "Unable to resolve the provider manager '{}'", strProviderManagerId, e );
+            LOGGER.debug( "Unable to resolve the provider manager '{}'", strProviderManagerId, e );
         }
 
         return result;

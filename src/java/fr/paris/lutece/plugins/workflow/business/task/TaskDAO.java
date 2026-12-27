@@ -38,7 +38,8 @@ import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.task.ITaskDAO;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskFactory;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
 import java.sql.Statement;
 
@@ -59,6 +60,7 @@ import jakarta.inject.Named;
 @Named( "workflow.taskDAO" )
 public class TaskDAO implements ITaskDAO
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String SQL_QUERY_FIND_BY_PRIMARY_KEY = "SELECT task_type_key,id_task,id_action, display_order, uid_task" + " FROM workflow_task WHERE id_task=?";
     private static final String SQL_QUERY_SELECT_STATE_BY_ID_ACTION = "SELECT task_type_key,id_task,id_action, display_order, uid_task "
             + " FROM workflow_task WHERE id_action=? ORDER BY display_order";
@@ -139,7 +141,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    AppLogService.error( "Workflow load ERROR: Unknown task type key='{}' for taskId={}. Returning null.", taskTypeKey, nIdTask );
+                    LOGGER.error( "Workflow load ERROR: Unknown task type key='{}' for taskId={}. Returning null.", taskTypeKey, nIdTask );
                     return null;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -188,7 +190,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    AppLogService.error( "Workflow ERROR: Unknown task type key='{}' for actionId={} — skipping.",taskTypeKey, nIdAction );
+                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={} — skipping.",taskTypeKey, nIdAction );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -264,7 +266,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    AppLogService.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, orderRange=[{},{}] — skipping.", taskTypeKey, nIdAction, nOrder1, nOrder2 );
+                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, orderRange=[{},{}] — skipping.", taskTypeKey, nIdAction, nOrder1, nOrder2 );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -303,7 +305,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    AppLogService.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, afterOrder={}. Skipping.", taskTypeKey, nIdAction, nOrder );
+                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, afterOrder={}. Skipping.", taskTypeKey, nIdAction, nOrder );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -340,7 +342,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    AppLogService.error( "Workflow ERROR: Unknown/misconfigured task type key='{}' for actionId={} (order init) — skipping.", taskTypeKey, nIdAction );
+                    LOGGER.error( "Workflow ERROR: Unknown/misconfigured task type key='{}' for actionId={} (order init) — skipping.", taskTypeKey, nIdAction );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );

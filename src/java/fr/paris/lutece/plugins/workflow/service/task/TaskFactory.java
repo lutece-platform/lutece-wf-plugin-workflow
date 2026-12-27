@@ -38,7 +38,8 @@ import fr.paris.lutece.plugins.workflowcore.business.task.ITaskType;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskFactory;
 import fr.paris.lutece.portal.service.i18n.I18nService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.enterprise.inject.spi.CDI;
@@ -59,6 +60,7 @@ import java.util.Locale;
 @Named( TaskFactory.BEAN_SERVICE )
 public class TaskFactory implements ITaskFactory
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * The name of the bean of this service
      */
@@ -92,7 +94,7 @@ public class TaskFactory implements ITaskFactory
     {
         if ( StringUtils.isBlank( strKey ) )
         {
-            AppLogService.error( "TaskFactory ERROR : The key is empty." );
+            LOGGER.error( "TaskFactory ERROR : The key is empty." );
 
             return null;
         }
@@ -114,15 +116,14 @@ public class TaskFactory implements ITaskFactory
             }
         }
 
-        AppLogService.error( "TaskFactory ERROR : The task type is not found." );
+        LOGGER.error( "TaskFactory ERROR : The task type is not found." );
 
         return null;
     }
 
     private void logBeanException( Exception e, String strBeanName )
     {
-        AppLogService.error( "TaskFactory ERROR : could not load bean '{}' - CAUSE : {}", e );
-        AppLogService.error( "TaskFactory ERROR : could not load bean '" + strBeanName + "' - CAUSE : " + e.getMessage( ), e );
+        LOGGER.error( "TaskFactory ERROR : could not load bean '" + strBeanName + "' - CAUSE : " + e.getMessage( ), e );
     }
 
     /**
@@ -168,7 +169,7 @@ public class TaskFactory implements ITaskFactory
     {
         if ( StringUtils.isBlank( strKey ) )
         {
-            AppLogService.error( "TaskFactory ERROR : The key is empty." );
+            LOGGER.error( "TaskFactory ERROR : The key is empty." );
 
             return null;
         }
@@ -193,7 +194,7 @@ public class TaskFactory implements ITaskFactory
             }
         }
 
-        AppLogService.error( "TaskFactory ERROR : The task type='{}' is not found.", strKey );
+        LOGGER.error( "TaskFactory ERROR : The task type='{}' is not found.", strKey );
 
         return null;
     }

@@ -53,12 +53,14 @@ import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.enterprise.inject.spi.CDI;
 
 public class ChangeStateDaemon extends Daemon
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     private IChangeStateTaskService _changeStateTaskService = CDI.current( ).select( IChangeStateTaskService.class).get( );
     private IWorkflowService _workflowService = CDI.current( ).select( IWorkflowService.class).get( );
@@ -110,7 +112,7 @@ public class ChangeStateDaemon extends Daemon
                     }
                     catch( Exception e )
                     {
-                        AppLogService.error( "Unexpected Error", e );
+                        LOGGER.error( "Unexpected Error", e );
                     }
                 }
             }

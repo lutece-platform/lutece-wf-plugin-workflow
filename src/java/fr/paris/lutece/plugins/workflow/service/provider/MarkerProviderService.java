@@ -36,7 +36,8 @@ package fr.paris.lutece.plugins.workflow.service.provider;
 import fr.paris.lutece.plugins.workflowcore.service.provider.IMarkerProvider;
 import java.util.List;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.spi.CDI;
 
 /**
@@ -50,6 +51,7 @@ import jakarta.enterprise.inject.spi.CDI;
  */
 public final class MarkerProviderService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private final List<IMarkerProvider> _listMarkerProviders;
 
     /**
@@ -102,7 +104,7 @@ public final class MarkerProviderService
 
         if ( markerProvider == null )
         {
-            AppLogService.error( "Unable to find the MarkerProvider: " + strId );
+            LOGGER.error( "Unable to find the MarkerProvider: " + strId );
         }
 
         return markerProvider;

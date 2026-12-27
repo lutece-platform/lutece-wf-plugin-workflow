@@ -44,7 +44,8 @@ import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceWorkflowSe
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.workflow.WorkflowService;
 import jakarta.enterprise.inject.spi.CDI;
 
@@ -56,6 +57,7 @@ import java.util.Locale;
  */
 public class AutomaticActionDaemon extends Daemon
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * {@inheritDoc}
      */
@@ -96,12 +98,12 @@ public class AutomaticActionDaemon extends Daemon
                         if ( e.getCause( ) instanceof ResourceWorkflowLockedException )
                         {
                             // Another action is in progress on this resource (user or other instance): not an error
-                            AppLogService.info( "Action {} skipped for resource Id {} of type {}: {}", action.getId( ), resource.getIdResource( ),
+                            LOGGER.info( "Action {} skipped for resource Id {} of type {}: {}", action.getId( ), resource.getIdResource( ),
                                     resource.getResourceType( ), e.getCause( ).getMessage( ) );
                         }
                         else
                         {
-                            AppLogService.error( "An error occurred processing Action {} for resource Id {} of type {} ",
+                            LOGGER.error( "An error occurred processing Action {} for resource Id {} of type {} ",
                           		action.getId( ), resource.getIdResource( ), resource.getResourceType( ) ,  e);
                             nNbErrors++;
                         }

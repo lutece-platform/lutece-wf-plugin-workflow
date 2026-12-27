@@ -52,6 +52,10 @@ Le plugin utilise plusieurs caches pour optimiser les performances :
 
 Ces caches sont gérés automatiquement et peuvent être activés ou vidés via l’interface d’administration si nécessaire.
 
+ **Journaux** 
+
+Chaque classe a son propre logger, nommé d'après le nom complet de la classe : les messages du plugin sont sur `fr.paris.lutece.plugins.workflow` et en dessous (ils étaient sur `lutece.application`). Le niveau est celui de `fr.paris.lutece` dans le `log4j2.xml` du core (`warn`). Pour obtenir les messages `debug` de ce plugin et de ses modules seulement, régler le niveau de `fr.paris.lutece.plugins.workflow` dans `log4j2.xml`, ou sur un site Open Liberty qui la déclare, la variable d'environnement `LUTECE_TRACE_EXTRA=fr.paris.lutece.plugins.workflow.*=fine` (avec l'étoile). Le nom d'une classe donne ses messages seulement. Un filtre ou une alerte sur `lutece.application` est à compléter avec ce nom.
+
 ## Utilisation
 
  **Droits d’administration** 

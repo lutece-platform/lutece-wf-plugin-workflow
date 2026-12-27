@@ -102,7 +102,8 @@ import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.portal.service.workflow.WorkflowRemovalListenerService;
@@ -134,6 +135,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @Named
 public class WorkflowJspBean extends PluginAdminPageJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * Right to manage workflows
      */
@@ -3085,7 +3087,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( JsonProcessingException e )
         {
-            AppLogService.debug( e.getMessage( ) );
+            LOGGER.debug( e.getMessage( ) );
         }
 
         return getJspManageWorkflow( request );
@@ -3530,7 +3532,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( IOException e )
         {
-            AppLogService.error( e.getMessage( ), e );
+            LOGGER.error( e.getMessage( ), e );
         }
     }
 
@@ -3574,14 +3576,14 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( UnknownTaskTypeException e )
         {
-            AppLogService.error( e.getMessage( ) );
+            LOGGER.error( e.getMessage( ) );
             return AdminMessageService.getMessageUrl( request, ERROR_IMPORT_UNKNOWN_TASK_TYPE, new Object [ ] {
                     e.getTaskType( )
             }, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );
         }
         catch( JsonProcessingException e )
         {
-            AppLogService.error( e.getMessage( ) );
+            LOGGER.error( e.getMessage( ) );
             return AdminMessageService.getMessageUrl( request, ERROR_IMPORT_INVALID_FILE, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );
         }
         finally

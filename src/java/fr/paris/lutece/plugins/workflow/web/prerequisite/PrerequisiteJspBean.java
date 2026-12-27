@@ -67,7 +67,8 @@ import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.workgroup.AdminWorkgroupService;
 import fr.paris.lutece.portal.web.admin.PluginAdminPageJspBean;
@@ -82,6 +83,7 @@ import fr.paris.lutece.util.url.UrlItem;
 @Named
 public class PrerequisiteJspBean extends PluginAdminPageJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String PROPERTY_ID_PREREQUISITE = "idPrerequisite";
     private static final long serialVersionUID = 2375784363589766595L;
     private static final String MESSAGE_CONFIRM_REMOVE_PREREQUISITE = "workflow.modify_action.manage_prerequisite.confirmRemovePrerequisite";
@@ -188,7 +190,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             if ( !"POST".equalsIgnoreCase( request.getMethod( ) )
                     || !SecurityTokenService.getInstance( ).validate( request, JSP_URL_CREATE_PREREQUISITE ) )
             {
-                AppLogService.info( "Prerequisite not created: request without the token of the action screen" );
+                LOGGER.info( "Prerequisite not created: request without the token of the action screen" );
                 redirect( response, getJspModifyActionPrerequisites( request, nIdAction ) );
                 return null;
             }
@@ -204,7 +206,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             }
             catch( IOException e )
             {
-                AppLogService.error( e.getMessage( ), e );
+                LOGGER.error( e.getMessage( ), e );
             }
 
             return null;
@@ -331,7 +333,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             }
             catch( IOException e )
             {
-                AppLogService.error( e.getMessage( ), e );
+                LOGGER.error( e.getMessage( ), e );
             }
 
             return null;
@@ -508,7 +510,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
         }
         catch( IOException e )
         {
-            AppLogService.error( e.getMessage( ), e );
+            LOGGER.error( e.getMessage( ), e );
         }
     }
 

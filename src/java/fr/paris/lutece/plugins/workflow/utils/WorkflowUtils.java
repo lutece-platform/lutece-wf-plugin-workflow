@@ -48,7 +48,8 @@ import fr.paris.lutece.plugins.workflowcore.business.IReferenceItem;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.plugin.PluginService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.ReferenceList;
 
 /**
@@ -58,6 +59,7 @@ import fr.paris.lutece.util.ReferenceList;
  */
 public final class WorkflowUtils
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // Constants
     public static final String CONSTANT_WHERE = " WHERE ";
     public static final String CONSTANT_AND = " AND ";
@@ -129,7 +131,7 @@ public final class WorkflowUtils
         }
         catch( NumberFormatException ne )
         {
-            AppLogService.error( ne );
+            LOGGER.error( ne );
         }
 
         return nIdParameter;
