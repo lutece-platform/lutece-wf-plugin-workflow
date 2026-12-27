@@ -33,6 +33,15 @@
  */
 package fr.paris.lutece.plugins.workflow.service.provider;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Test;
 
 import fr.paris.lutece.test.LuteceTestCase;
@@ -53,5 +62,43 @@ public class ProviderManagerUtilTest extends LuteceTestCase
     {
         assertNull( ProviderManagerUtil.retrieveProviderManager( UNKNOWN_PROVIDER_MANAGER ) );
         assertNull( ProviderManagerUtil.fetchProviderManager( UNKNOWN_PROVIDER_MANAGER ) );
+    }
+
+    /**
+     * A task without a chosen provider is not a fault: nothing is written at the usual level, whereas an unknown provider is
+     */
+    @Test
+    public void testNoProviderChosenWritesNothing( )
+    {
+        List<String> listMessages = new CopyOnWriteArrayList<>( );
+        AbstractAppender appender = new AbstractAppender( "ProviderManagerUtilTest", null, null, true, Property.EMPTY_ARRAY )
+        {
+            @Override
+            public void append( LogEvent event )
+            {
+                if ( event.getLevel( ).isMoreSpecificThan( Level.INFO ) )
+                {
+                    listMessages.add( event.getMessage( ).getFormattedMessage( ) );
+                }
+            }
+        };
+        Logger logger = (Logger) LogManager.getLogger( ProviderManagerUtil.class );
+        appender.start( );
+        logger.addAppender( appender );
+
+        try
+        {
+            assertNull( ProviderManagerUtil.retrieveProviderManager( null ) );
+            assertNull( ProviderManagerUtil.retrieveProviderManager( "" ) );
+            assertEquals( 0, listMessages.size( ) );
+
+            assertNull( ProviderManagerUtil.retrieveProviderManager( UNKNOWN_PROVIDER_MANAGER ) );
+            assertEquals( 1, listMessages.size( ) );
+        }
+        finally
+        {
+            logger.removeAppender( appender );
+            appender.stop( );
+        }
     }
 }

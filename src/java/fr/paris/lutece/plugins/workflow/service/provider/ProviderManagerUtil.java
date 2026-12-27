@@ -86,7 +86,14 @@ public final class ProviderManagerUtil
      */
     public static IProviderManager retrieveProviderManager( String strProviderManagerId )
     {
-    	IProviderManager result = null;
+        if ( StringUtils.isBlank( strProviderManagerId ) )
+        {
+            // no provider chosen yet: the usual state of a new task, the caller tells when it needs one
+            LOGGER.debug( "No provider manager is chosen" );
+            return null;
+        }
+
+        IProviderManager result = null;
 
         try
         {
