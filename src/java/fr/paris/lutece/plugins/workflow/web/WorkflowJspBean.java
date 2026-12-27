@@ -324,6 +324,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String LOG_WORKFLOW_NOT_AUTHORIZED = "The user is not allowed to manage the workflow of ID ";
     
     private static final String ERROR_NO_FILE_SELECTED = "workflow.message.error.no_file_selected";
+    private static final String ERROR_COPY_WORKFLOW = "workflow.message.error.copy_workflow";
     private static final String ERROR_IMPORT_INVALID_FILE = "workflow.message.error.import_invalid_file";
     private static final String ERROR_IMPORT_UNKNOWN_TASK_TYPE = "workflow.message.error.import_unknown_task_type";
 
@@ -3087,7 +3088,9 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( JsonProcessingException e )
         {
-            LOGGER.debug( e.getMessage( ) );
+            // the text of the error can quote the configuration of the workflow, it is not written
+            LOGGER.error( "The workflow {} could not be copied: {}", nId, e.getClass( ).getSimpleName( ) );
+            return AdminMessageService.getMessageUrl( request, ERROR_COPY_WORKFLOW, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );
         }
 
         return getJspManageWorkflow( request );
@@ -3583,7 +3586,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( JsonProcessingException e )
         {
-            LOGGER.error( e.getMessage( ) );
+            // the administrator gets a message; the text of the error can quote the file, it is not written
+            LOGGER.debug( "The workflow could not be imported, the file is not valid: {}", e.getClass( ).getSimpleName( ) );
             return AdminMessageService.getMessageUrl( request, ERROR_IMPORT_INVALID_FILE, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );
         }
         finally

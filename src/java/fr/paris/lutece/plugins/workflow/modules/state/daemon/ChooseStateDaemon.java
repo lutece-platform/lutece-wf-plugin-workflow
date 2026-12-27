@@ -111,7 +111,9 @@ public class ChooseStateDaemon extends Daemon
                     }
                     catch( Exception e )
                     {
-                        LOGGER.error( "Unexpected Error", e );
+                        LOGGER.error( "The state of the resource {} {} (workflow {}) could not be chosen", resource.getResourceType( ),
+                                resource.getIdResource( ), workflow.getId( ), e );
+                        countFailed( );
                     }
                 }
             }

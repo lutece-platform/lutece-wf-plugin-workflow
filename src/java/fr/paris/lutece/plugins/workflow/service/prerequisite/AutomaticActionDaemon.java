@@ -92,13 +92,15 @@ public class AutomaticActionDaemon extends Daemon
                     {
                         WorkflowService.getInstance( ).doProcessAction( resource.getIdResource( ), resource.getResourceType( ), action.getId( ),
                                 resource.getExternalParentId( ), null, Locale.getDefault( ), true, null );
+                        countHandled( "automatic action(s) performed", 1 );
                     }
                     catch ( AppException e )
                     {
                         if ( e.getCause( ) instanceof ResourceWorkflowLockedException )
                         {
                             // Another action is in progress on this resource (user or other instance): not an error
-                            LOGGER.info( "Action {} skipped for resource Id {} of type {}: {}", action.getId( ), resource.getIdResource( ),
+                            countHandled( "automatic action(s) skipped, another action is in progress", 1 );
+                            LOGGER.debug( "Action {} skipped for resource Id {} of type {}: {}", action.getId( ), resource.getIdResource( ),
                                     resource.getResourceType( ), e.getCause( ).getMessage( ) );
                         }
                         else
@@ -106,6 +108,7 @@ public class AutomaticActionDaemon extends Daemon
                             LOGGER.error( "An error occurred processing Action {} for resource Id {} of type {} ",
                           		action.getId( ), resource.getIdResource( ), resource.getResourceType( ) ,  e);
                             nNbErrors++;
+                            countFailed( );
                         }
                     }
 

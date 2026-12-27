@@ -107,12 +107,15 @@ public class ChangeStateDaemon extends Daemon
                     try
                     {
                         // Claimed while the resource is still in the state read: the daemon may run on several instances
-                        _changeStateTaskService.doChangeStateIfInState( task, resource.getIdResource( ), resource.getResourceType( ), workflow.getId( ),
+                        boolean bChanged = _changeStateTaskService.doChangeStateIfInState( task, resource.getIdResource( ), resource.getResourceType( ), workflow.getId( ),
                                 resource.getState( ).getId( ), config.getIdNextState( ) );
+                        countHandled( "state(s) changed", bChanged ? 1 : 0 );
                     }
                     catch( Exception e )
                     {
-                        LOGGER.error( "Unexpected Error", e );
+                        LOGGER.error( "The state of the resource {} {} (workflow {}) could not be changed", resource.getResourceType( ),
+                                resource.getIdResource( ), workflow.getId( ), e );
+                        countFailed( );
                     }
                 }
             }

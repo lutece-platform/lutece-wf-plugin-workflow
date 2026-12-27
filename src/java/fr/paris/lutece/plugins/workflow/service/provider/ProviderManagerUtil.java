@@ -94,7 +94,7 @@ public final class ProviderManagerUtil
         }
         catch( IllegalArgumentException e )
         {
-            LOGGER.info( "Unable to retrieve the provider manager IProviderManager '{}'", strProviderManagerId );
+            LOGGER.warn( "Unable to retrieve the provider manager IProviderManager '{}'", strProviderManagerId );
             LOGGER.debug("Unable to retrieve the provider manager '{}'", strProviderManagerId, e);
         }
         catch( ResolutionException e )

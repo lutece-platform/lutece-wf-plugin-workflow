@@ -190,7 +190,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             if ( !"POST".equalsIgnoreCase( request.getMethod( ) )
                     || !SecurityTokenService.getInstance( ).validate( request, JSP_URL_CREATE_PREREQUISITE ) )
             {
-                LOGGER.info( "Prerequisite not created: request without the token of the action screen" );
+                LOGGER.debug( "Prerequisite not created: request without the token of the action screen" );
                 redirect( response, getJspModifyActionPrerequisites( request, nIdAction ) );
                 return null;
             }
