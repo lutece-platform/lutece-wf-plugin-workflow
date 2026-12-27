@@ -56,6 +56,8 @@ These caches are automatically managed and can be activated or cleared through t
 
 Each class has its own logger, whose name is the full name of the class: the messages of the plugin are on `fr.paris.lutece.plugins.workflow` and below (they were written on `lutece.application`). The level is the one of `fr.paris.lutece` in the `log4j2.xml` of the core (`info`, which is also the default level of Open Liberty). To get the `debug` messages of this plugin and of its modules only, set the level of `fr.paris.lutece.plugins.workflow` in `log4j2.xml`, or on a site with Open Liberty that declares it, the environment variable `LUTECE_TRACE_EXTRA=fr.paris.lutece.plugins.workflow.*=fine` (with the star). The name of a class gives its messages only. A filter or an alert on `lutece.application` must be completed with this name.
 
+The access log of the core (`lutece.accessLogger.BO`) keeps who created, copied, imported, modified, enabled, disabled or removed a workflow: the id of the workflow only.
+
 ## Usage
 
  **Administration Rights** 

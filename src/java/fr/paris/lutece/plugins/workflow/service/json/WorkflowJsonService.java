@@ -223,6 +223,23 @@ public class WorkflowJsonService
     @Transactional
     public void jsonImportWorkflow( String json, Locale locale ) throws JsonProcessingException
     {
+        importWorkflowJson( json, locale );
+    }
+
+    /**
+     * Imports a workflow
+     *
+     * @param json
+     *            the JSON data of the workflow
+     * @param locale
+     *            the locale
+     * @return the id of the workflow created
+     * @throws JsonProcessingException
+     *             if the JSON data is invalid
+     */
+    @Transactional
+    public int importWorkflowJson( String json, Locale locale ) throws JsonProcessingException
+    {
         WorkflowJsonData jsonData = _objectMapper.readValue( json, WorkflowJsonData.class );
 
         if ( jsonData == null || jsonData.getWorkflow( ) == null )
@@ -241,6 +258,8 @@ public class WorkflowJsonService
         importActions( actionList, taskList, prerequisiteList );
         importTasks( taskList );
         importPrerequisites( prerequisiteList );
+
+        return newIdWf;
     }
 
     public int importWorkflow( Workflow workflow, Locale locale )

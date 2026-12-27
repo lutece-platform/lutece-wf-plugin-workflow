@@ -99,6 +99,7 @@ import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.web.constants.Messages;
 import fr.paris.lutece.portal.service.message.MessageHtml;
 import fr.paris.lutece.portal.service.rbac.RBACService;
+import fr.paris.lutece.portal.service.security.AccessLoggerConstants;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
@@ -603,6 +604,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             workflow.setUid( UUID.randomUUID( ).toString( ) );
             workflow.setCreationDate( WorkflowUtils.getCurrentTimestamp( ) );
             _workflowService.create( workflow );
+            logAdminAction( AccessLoggerConstants.EVENT_TYPE_CREATE, "workflow.createWorkflow", Map.of( "id_workflow", workflow.getId( ) ) );
         }
 
         return getJspManageWorkflow( request );
@@ -776,6 +778,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
                 }
 
                 _workflowService.update( workflow );
+                logAdminAction( AccessLoggerConstants.EVENT_TYPE_MODIFY, "workflow.modifyWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
 
                 if ( request.getParameter( PARAMETER_APPLY ) != null )
                 {
@@ -842,6 +845,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
 
         _workflowService.remove( nIdWorkflow );
+        logAdminAction( AccessLoggerConstants.EVENT_TYPE_DELETE, "workflow.removeWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
 
         return getJspManageWorkflow( request );
     }
@@ -874,6 +878,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
         workflow.setEnabled( true );
         _workflowService.update( workflow );
+        logAdminAction( AccessLoggerConstants.EVENT_TYPE_MODIFY, "workflow.enableWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
 
         return getJspAfterStatusChange( request, nIdWorkflow );
     }
@@ -918,6 +923,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
         workflow.setEnabled( false );
         _workflowService.update( workflow );
+        logAdminAction( AccessLoggerConstants.EVENT_TYPE_MODIFY, "workflow.disableWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
 
         return getJspAfterStatusChange( request, nIdWorkflow );
     }
@@ -3084,7 +3090,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         try
         {
             String json = _workflowJsonService.jsonExportWorkflow( nId );
-            _workflowJsonService.jsonImportWorkflow( json, getLocale( ) );
+            int nIdCopy = _workflowJsonService.importWorkflowJson( json, getLocale( ) );
+            logAdminAction( AccessLoggerConstants.EVENT_TYPE_CREATE, "workflow.copyWorkflow", Map.of( "id_workflow", nIdCopy, "id_workflow_source", nId ) );
         }
         catch( JsonProcessingException e )
         {
@@ -3574,7 +3581,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         {
             if ( _importWorkflowFileData != null )
             {
-                _workflowJsonService.jsonImportWorkflow( new String( _importWorkflowFileData, StandardCharsets.UTF_8 ), getLocale( ) );
+                int nIdWorkflow = _workflowJsonService.importWorkflowJson( new String( _importWorkflowFileData, StandardCharsets.UTF_8 ), getLocale( ) );
+                logAdminAction( AccessLoggerConstants.EVENT_TYPE_CREATE, "workflow.importWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
             }
         }
         catch( UnknownTaskTypeException e )
