@@ -53,6 +53,7 @@ import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.literal.NamedLiteral;
@@ -61,6 +62,7 @@ import jakarta.enterprise.inject.spi.CDI;
 public class ChooseStateDaemon extends Daemon
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog STATE_ERRORS = new RepeatedErrorLog( LOGGER );
 
     private IChooseStateTaskService _chooseStateTaskService = CDI.current( ).select( IChooseStateTaskService.class).get( );
     private IWorkflowService _workflowService = CDI.current( ).select( IWorkflowService.class).get( );
@@ -102,6 +104,9 @@ public class ChooseStateDaemon extends Daemon
 
                 List<ResourceWorkflow> listResource = _resourceWorkflowService.getListResourceWorkflowByFilter( filt );
 
+                // counted by task: a resource that fails fails again at each run
+                String strKey = "task." + task.getId( );
+                boolean bFailed = false;
                 for ( ResourceWorkflow resource : listResource )
                 {
                     try
@@ -111,10 +116,15 @@ public class ChooseStateDaemon extends Daemon
                     }
                     catch( Exception e )
                     {
-                        LOGGER.error( "The state of the resource {} {} (workflow {}) could not be chosen", resource.getResourceType( ),
-                                resource.getIdResource( ), workflow.getId( ), e );
+                        bFailed = true;
+                        STATE_ERRORS.error( strKey, "The state of the resource " + resource.getResourceType( ) + " " + resource.getIdResource( ) + " (workflow "
+                                + workflow.getId( ) + ") could not be chosen", e );
                         countFailed( );
                     }
+                }
+                if ( !bFailed )
+                {
+                    STATE_ERRORS.end( strKey );
                 }
             }
         }

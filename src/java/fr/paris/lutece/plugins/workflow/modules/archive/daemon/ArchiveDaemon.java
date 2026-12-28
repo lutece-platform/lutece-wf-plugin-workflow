@@ -61,6 +61,7 @@ import fr.paris.lutece.plugins.workflowcore.service.task.TaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.WorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.inject.literal.NamedLiteral;
@@ -69,6 +70,7 @@ import jakarta.enterprise.inject.spi.CDI;
 public class ArchiveDaemon extends Daemon
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog CONFIG_ERRORS = new RepeatedErrorLog( LOGGER );
     private IWorkflowService _workflowService = CDI.current( ).select( IWorkflowService.class, NamedLiteral.of( WorkflowService.BEAN_SERVICE ) ).get( );
     private IActionService _actionService = CDI.current( ).select( IActionService.class, NamedLiteral.of( ActionService.BEAN_SERVICE ) ).get( );
     private ITaskService _taskService = CDI.current( ).select( ITaskService.class, NamedLiteral.of( TaskService.BEAN_SERVICE ) ).get( );
@@ -116,9 +118,10 @@ public class ArchiveDaemon extends Daemon
                     ArchiveConfig config = _archiveService.loadConfig( task );
                     if ( config == null )
                     {
-                        LOGGER.error( "No config for archive task: " + task.getId( ) );
+                        CONFIG_ERRORS.errorWithoutException( "task." + task.getId( ), "The archive task " + task.getId( ) + " has no configuration: nothing is archived", new IllegalStateException( ) );
                         continue;
                     }
+                    CONFIG_ERRORS.end( "task." + task.getId( ) );
                     for ( ResourceWorkflow resourceWorkflow : listResource )
                     {
                         ( (TaskArchive) task ).doArchiveResource( resourceWorkflow, config );

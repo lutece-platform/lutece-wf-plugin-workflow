@@ -38,6 +38,7 @@ import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.task.ITaskDAO;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskFactory;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
@@ -61,6 +62,8 @@ import jakarta.inject.Named;
 public class TaskDAO implements ITaskDAO
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    /** Counted by type: the tasks are read at each action of a workflow */
+    private static final RepeatedErrorLog TYPE_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final String SQL_QUERY_FIND_BY_PRIMARY_KEY = "SELECT task_type_key,id_task,id_action, display_order, uid_task" + " FROM workflow_task WHERE id_task=?";
     private static final String SQL_QUERY_SELECT_STATE_BY_ID_ACTION = "SELECT task_type_key,id_task,id_action, display_order, uid_task "
             + " FROM workflow_task WHERE id_action=? ORDER BY display_order";
@@ -141,7 +144,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    LOGGER.error( "Workflow load ERROR: Unknown task type key='{}' for taskId={}. Returning null.", taskTypeKey, nIdTask );
+                    TYPE_ERRORS.errorWithoutException( String.valueOf( taskTypeKey ), "The workflow task " + nIdTask + " is ignored: its type " + taskTypeKey + " is not installed", new IllegalStateException( ) );
                     return null;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -190,7 +193,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={} — skipping.",taskTypeKey, nIdAction );
+                    TYPE_ERRORS.errorWithoutException( String.valueOf( taskTypeKey ), "A task of the workflow action " + nIdAction + " is ignored: its type " + taskTypeKey + " is not installed", new IllegalStateException( ) );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -266,7 +269,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, orderRange=[{},{}] — skipping.", taskTypeKey, nIdAction, nOrder1, nOrder2 );
+                    TYPE_ERRORS.errorWithoutException( String.valueOf( taskTypeKey ), "A task of the workflow action " + nIdAction + " is ignored: its type " + taskTypeKey + " is not installed", new IllegalStateException( ) );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -305,7 +308,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    LOGGER.error( "Workflow ERROR: Unknown task type key='{}' for actionId={}, afterOrder={}. Skipping.", taskTypeKey, nIdAction, nOrder );
+                    TYPE_ERRORS.errorWithoutException( String.valueOf( taskTypeKey ), "A task of the workflow action " + nIdAction + " is ignored: its type " + taskTypeKey + " is not installed", new IllegalStateException( ) );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );
@@ -342,7 +345,7 @@ public class TaskDAO implements ITaskDAO
                 task = _taskFactory.newTask( taskTypeKey, locale );
                 if ( task == null )
                 {
-                    LOGGER.error( "Workflow ERROR: Unknown/misconfigured task type key='{}' for actionId={} (order init) — skipping.", taskTypeKey, nIdAction );
+                    TYPE_ERRORS.errorWithoutException( String.valueOf( taskTypeKey ), "A task of the workflow action " + nIdAction + " is ignored: its type " + taskTypeKey + " is not installed", new IllegalStateException( ) );
                     continue;
                 }
                 task.setId( daoUtil.getInt( ++nPos ) );

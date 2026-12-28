@@ -3542,7 +3542,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( IOException e )
         {
-            LOGGER.error( e.getMessage( ), e );
+            LOGGER.error( "The workflow {} could not be exported", nId, e );
         }
     }
 
@@ -3587,7 +3587,8 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
         }
         catch( UnknownTaskTypeException e )
         {
-            LOGGER.error( e.getMessage( ) );
+            // the administrator gets a message with the type
+            LOGGER.debug( "The workflow could not be imported, the file holds a type of task that is not installed" );
             return AdminMessageService.getMessageUrl( request, ERROR_IMPORT_UNKNOWN_TASK_TYPE, new Object [ ] {
                     e.getTaskType( )
             }, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );

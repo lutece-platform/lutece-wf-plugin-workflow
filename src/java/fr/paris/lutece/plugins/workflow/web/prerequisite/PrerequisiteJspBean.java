@@ -206,7 +206,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             }
             catch( IOException e )
             {
-                LOGGER.error( e.getMessage( ), e );
+                LOGGER.debug( "The redirection was not sent", e );
             }
 
             return null;
@@ -333,7 +333,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
             }
             catch( IOException e )
             {
-                LOGGER.error( e.getMessage( ), e );
+                LOGGER.debug( "The redirection was not sent", e );
             }
 
             return null;
@@ -510,7 +510,7 @@ public class PrerequisiteJspBean extends PluginAdminPageJspBean
         }
         catch( IOException e )
         {
-            LOGGER.error( e.getMessage( ), e );
+            LOGGER.debug( "The redirection was not sent", e );
         }
     }
 

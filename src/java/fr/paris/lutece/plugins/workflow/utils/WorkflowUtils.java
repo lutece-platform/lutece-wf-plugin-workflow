@@ -131,7 +131,7 @@ public final class WorkflowUtils
         }
         catch( NumberFormatException ne )
         {
-            LOGGER.error( ne );
+            LOGGER.debug( "The parameter is not an integer" );
         }
 
         return nIdParameter;

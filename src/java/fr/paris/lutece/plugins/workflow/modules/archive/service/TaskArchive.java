@@ -75,7 +75,7 @@ public class TaskArchive extends SimpleTask
         ArchiveConfig config = _archiveService.loadConfig( this );
         if ( config == null )
         {
-            LOGGER.error( "No config for archive task: " + getId( ) );
+            LOGGER.error( "The archive task {} has no configuration: nothing is archived", getId( ) );
             return;
         }
 
