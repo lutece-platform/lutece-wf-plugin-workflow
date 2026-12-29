@@ -33,6 +33,9 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.assignment.service;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import fr.paris.lutece.plugins.workflow.modules.assignment.business.AssignmentHistory;
 import fr.paris.lutece.plugins.workflow.modules.assignment.business.TaskAssignmentConfig;
 import fr.paris.lutece.plugins.workflow.modules.assignment.business.WorkgroupConfig;
@@ -76,6 +79,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @Named( "workflow.taskAssignment" )
 public class TaskAssignment extends Task
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     // TEMPLATE
     private static final String TEMPLATE_TASK_NOTIFICATION_MAIL = "admin/plugins/workflow/modules/notification/task_notification_mail.html";
 
@@ -120,7 +124,13 @@ public class TaskAssignment extends Task
     @Override
     public void processTask( int nIdResourceHistory, HttpServletRequest request, Locale locale )
     {
-        String [ ] tabWorkgroups = request.getParameterValues( PARAMETER_WORKGROUPS + "_" + this.getId( ) );
+        String [ ] tabWorkgroups = ( request == null ) ? null : request.getParameterValues( PARAMETER_WORKGROUPS + "_" + this.getId( ) );
+        if ( tabWorkgroups == null )
+        {
+            // automatic action, or no workgroup in the form of the task: the workgroups of the resource are kept
+            LOGGER.warn( "Workflow task {}: no workgroup is given, the resource of the history {} is not assigned", getId( ), nIdResourceHistory );
+            return;
+        }
         AdminUser admin = AdminUserService.getAdminUser( request );
         List<String> listWorkgroup = new ArrayList<>( );
         TaskAssignmentConfig config = _taskAssignmentConfigService.findByPrimaryKey( this.getId( ) );
@@ -136,7 +146,7 @@ public class TaskAssignment extends Task
             history.setWorkgroup( tabWorkgroups [i] );
             _assignmentHistoryService.create( history, WorkflowUtils.getPlugin( ) );
 
-            if ( config.isNotify( ) )
+            if ( config != null && config.isNotify( ) )
             {
                 notifyUser( config, tabWorkgroups [i], admin, locale );
             }
