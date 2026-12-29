@@ -228,6 +228,14 @@ AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource rs
     WHERE rs.role_key = ra.role_key AND rs.resource_type = 'WORKFLOW_STATE_TYPE' AND rs.permission IN ( 'VIEW', '*' ) );
 ]]></pre>
             </subsection>
+            <subsection name="Tasks that do nothing">
+                <p>These cases do not stop the action. A WARN gives the id of the task:</p>
+                <ul>
+                    <li><code>TaskAssignment</code>, when no workgroup is given (automatic action, or none chosen): the workgroups of the resource are kept.</li>
+                    <li><code>TaskNotification</code>, when the task is not configured or when its mailing list has no recipient: nobody is notified.</li>
+                </ul>
+                <p>A task of a module must accept a null request: an automatic action has no request and no current user.</p>
+            </subsection>
         </section>
     </body>
 </document>

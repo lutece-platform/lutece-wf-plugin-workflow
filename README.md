@@ -178,6 +178,16 @@ AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource rs
 
 ```
 
+## Tasks that do nothing
+
+These cases do not stop the action. A WARN gives the id of the task:
+
+* `TaskAssignment`, when no workgroup is given (automatic action, or none chosen): the workgroups of the resource are kept.
+* `TaskNotification`, when the task is not configured or when its mailing list has no recipient: nobody is notified.
+
+A task of a module must accept a null request: an automatic action has no request and no current user.
+
+
 [Maven documentation and reports](https://dev.lutece.paris.fr/plugins/plugin-workflow/)
 
 
