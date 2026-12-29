@@ -213,6 +213,11 @@ public class WorkflowProvider implements IWorkflowProvider
         {
             IAutomaticActionPrerequisiteService prerequisiteService = _prerequisiteManagementService
                     .getPrerequisiteService( prerequisite.getPrerequisiteType( ) );
+            if ( prerequisiteService == null )
+            {
+                throw new IllegalStateException( "The prerequisite type " + prerequisite.getPrerequisiteType( ) + " of the action " + nIdAction
+                        + " is not installed on this site: install its module or remove the prerequisite from the action" );
+            }
 
             IPrerequisiteConfig config = _prerequisiteManagementService.getPrerequisiteConfiguration( prerequisite.getIdPrerequisite( ), prerequisiteService );
             boolean canBePerformed = false;

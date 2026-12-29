@@ -43,7 +43,7 @@ import fr.paris.lutece.plugins.workflowcore.service.action.IActionService;
 import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceWorkflowService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
 import fr.paris.lutece.portal.service.daemon.Daemon;
-import fr.paris.lutece.portal.service.util.AppException;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.workflow.WorkflowService;
@@ -58,6 +58,8 @@ import java.util.Locale;
 public class AutomaticActionDaemon extends Daemon
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog ACTION_ERRORS = new RepeatedErrorLog( LOGGER );
+
     /**
      * {@inheritDoc}
      */
@@ -84,7 +86,21 @@ public class AutomaticActionDaemon extends Daemon
 
             for ( Action action : listAutomaticActions )
             {
-                List<ResourceWorkflow> listResource = resourceWorkflowService.getAllResourceWorkflowByListState( action.getListIdStateBefore( ) );
+                String strKey = String.valueOf( action.getId( ) );
+                int nErrorsBefore = nNbErrors;
+                List<ResourceWorkflow> listResource;
+                try
+                {
+                    listResource = resourceWorkflowService.getAllResourceWorkflowByListState( action.getListIdStateBefore( ) );
+                }
+                catch( RuntimeException e )
+                {
+                    // the other actions are still processed
+                    ACTION_ERRORS.error( strKey, "The resources of the automatic action " + action.getId( ) + " cannot be read", RepeatedErrorLog.withoutMessages( e ) );
+                    nNbErrors++;
+                    countFailed( );
+                    continue;
+                }
 
                 for ( ResourceWorkflow resource : listResource )
                 {
@@ -92,9 +108,10 @@ public class AutomaticActionDaemon extends Daemon
                     {
                         WorkflowService.getInstance( ).doProcessAction( resource.getIdResource( ), resource.getResourceType( ), action.getId( ),
                                 resource.getExternalParentId( ), null, Locale.getDefault( ), true, null );
-                        countHandled( "automatic action(s) performed", 1 );
+                        // a prerequisite that is not met ends the action without telling it
+                        countHandled( "automatic action(s) submitted", 1 );
                     }
-                    catch ( AppException e )
+                    catch( RuntimeException e )
                     {
                         if ( e.getCause( ) instanceof ResourceWorkflowLockedException )
                         {
@@ -105,8 +122,8 @@ public class AutomaticActionDaemon extends Daemon
                         }
                         else
                         {
-                            LOGGER.error( "An error occurred processing Action {} for resource Id {} of type {} ",
-                          		action.getId( ), resource.getIdResource( ), resource.getResourceType( ) ,  e);
+                            ACTION_ERRORS.error( strKey, "The automatic action " + action.getId( ) + " failed for the resource " + resource.getIdResource( ) + " of type "
+                                    + resource.getResourceType( ), RepeatedErrorLog.withoutMessages( e ) );
                             nNbErrors++;
                             countFailed( );
                         }
@@ -114,12 +131,21 @@ public class AutomaticActionDaemon extends Daemon
 
                     nNbResourcesFound++;
                 }
+
+                if ( nNbErrors == nErrorsBefore && !listResource.isEmpty( ) )
+                {
+                    long lFailures = ACTION_ERRORS.end( strKey );
+                    if ( lFailures > 0 )
+                    {
+                        LOGGER.info( "The automatic action {} works again after {} failure(s) on this instance", action.getId( ), lFailures );
+                    }
+                }
             }
         }
 
         StringBuilder sbResult = new StringBuilder( );
-        sbResult.append( "Automatic actions performed on ").append( nNbResourcesFound ).append(" resources ");
-        sbResult.append( " with ").append( nNbErrors ).append( "errors.");
+        sbResult.append( "Automatic actions submitted for " ).append( nNbResourcesFound ).append( " resource(s)" );
+        sbResult.append( " with " ).append( nNbErrors ).append( " error(s)." );
         if ( nNbErrors > 0 ) sbResult.append( " See logs for details.");
 
         setLastRunLogs( sbResult.toString( ) );
