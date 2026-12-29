@@ -85,6 +85,7 @@ import fr.paris.lutece.plugins.workflowcore.service.prerequisite.IAutomaticActio
 import fr.paris.lutece.plugins.workflowcore.service.prerequisite.IPrerequisiteManagementService;
 import fr.paris.lutece.plugins.workflowcore.service.state.IStateService;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
+import fr.paris.lutece.plugins.workflowcore.web.task.TaskConfigNotSavedException;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskFactory;
 import fr.paris.lutece.plugins.workflowcore.service.task.ITaskService;
 import fr.paris.lutece.plugins.workflowcore.service.workflow.IWorkflowService;
@@ -293,6 +294,7 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
     private static final String MESSAGE_MANDATORY_FIELD = "workflow.message.mandatory.field";
     private static final String MESSAGE_ACTION_NOT_LINKABLE = "workflow.message.linked_actions.action_not_linkable";
     private static final String MESSAGE_LINKED_ACTIONS_REFUSED = "workflow.message.linked_actions.refused";
+    private static final String MESSAGE_ERROR_CONFIG_NOT_SAVED = "workflow.message.error.config_not_saved";
     private static final String MESSAGE_ERROR_AUTOMATIC_FIELD = "workflow.message.error.automatic.field";
     private static final String MESSAGE_CONFIRM_REMOVE_WORKFLOW = "workflow.message.confirm_remove_workflow";
     private static final String MESSAGE_CONFIRM_REMOVE_STATE = "workflow.message.confirm_remove_state";
@@ -2021,7 +2023,16 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
             if ( request.getParameter( PARAMETER_CANCEL ) == null )
             {
-                String strError = _taskComponentManager.doSaveConfig( request, getLocale( ), task );
+                String strError;
+                try
+                {
+                    strError = _taskComponentManager.doSaveConfig( request, getLocale( ), task );
+                }
+                catch( TaskConfigNotSavedException e )
+                {
+                    // the cause is already in the log
+                    strError = AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_CONFIG_NOT_SAVED, AdminMessage.TYPE_STOP );
+                }
 
                 if ( strError != null )
                 {

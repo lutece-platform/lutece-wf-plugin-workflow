@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.state.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import org.apache.logging.log4j.LogManager;
 import java.util.List;
 
 import jakarta.inject.Inject;
@@ -57,6 +59,7 @@ import fr.paris.lutece.util.ReferenceList;
 public abstract class AbstractStateTaskService
 {
 
+    private static final RepeatedErrorLog STATE_ERRORS = new RepeatedErrorLog( LogManager.getLogger( ) );
     private static final String USER_AUTO = "auto";
 
     @Inject
@@ -208,9 +211,13 @@ public abstract class AbstractStateTaskService
             resourceWorkflow.setState( state );
             _resourceWorkflowService.update( resourceWorkflow );
             saveTaskInformation( resourceHistory.getId( ), task, state );
+            STATE_ERRORS.end( String.valueOf( task.getId( ) ) );
 
             return state;
         }
+
+        STATE_ERRORS.errorWithoutException( String.valueOf( task.getId( ) ), "The task " + task.getId( ) + " cannot change the state of its resources: the "
+                + ( state == null ? "state " + newState : "action " + task.getAction( ).getId( ) ) + " no longer exists, they stay in their state" );
 
         return null;
     }

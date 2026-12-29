@@ -94,7 +94,7 @@ public class TaskFactory implements ITaskFactory
     {
         if ( StringUtils.isBlank( strKey ) )
         {
-            LOGGER.error( "TaskFactory ERROR : The key is empty." );
+            LOGGER.error( "No task configuration created: the task type is empty" );
 
             return null;
         }
@@ -111,19 +111,20 @@ public class TaskFactory implements ITaskFactory
                 }
                 catch( Exception e )
                 {
-                    logBeanException( e, taskType.getBeanName( ) );
+                    logBeanException( e, strKey, taskType.getConfigBeanName( ) );
+                    return null;
                 }
             }
         }
 
-        LOGGER.error( "TaskFactory ERROR : The task type is not found." );
+        LOGGER.error( "No task configuration created: the task type '{}' is not found", strKey );
 
         return null;
     }
 
-    private void logBeanException( Exception e, String strBeanName )
+    private void logBeanException( Exception e, String strKey, String strBeanName )
     {
-        LOGGER.error( "TaskFactory ERROR : could not load bean '{}'", strBeanName, e );
+        LOGGER.error( "The bean '{}' of the task type '{}' cannot be loaded", strBeanName, strKey, e );
     }
 
     /**
@@ -169,7 +170,7 @@ public class TaskFactory implements ITaskFactory
     {
         if ( StringUtils.isBlank( strKey ) )
         {
-            LOGGER.error( "TaskFactory ERROR : The key is empty." );
+            LOGGER.error( "No task created: the task type is empty" );
 
             return null;
         }
@@ -189,12 +190,13 @@ public class TaskFactory implements ITaskFactory
                 }
                 catch( Exception e )
                 {
-                    logBeanException( e, taskType.getBeanName( ) );
+                    logBeanException( e, strKey, taskType.getBeanName( ) );
+                    return null;
                 }
             }
         }
 
-        LOGGER.error( "TaskFactory ERROR : The task type='{}' is not found.", strKey );
+        LOGGER.error( "No task created: the task type '{}' is not found", strKey );
 
         return null;
     }

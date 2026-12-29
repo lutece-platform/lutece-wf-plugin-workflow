@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.state.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import org.apache.logging.log4j.LogManager;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -51,6 +53,7 @@ import fr.paris.lutece.plugins.workflowcore.service.task.ITask;
 @Named( "workflow.chooseStateTaskService" )
 public class ChooseStateTaskService extends AbstractStateTaskService implements IChooseStateTaskService
 {
+    private static final RepeatedErrorLog CONTROLLER_ERRORS = new RepeatedErrorLog( LogManager.getLogger( ) );
 
     @Inject
     @Named( "workflow.chooseStateTaskConfigService" )
@@ -88,8 +91,11 @@ public class ChooseStateTaskService extends AbstractStateTaskService implements 
         IChooseStateController controller = getController( config );
         if ( controller == null )
         {
+            CONTROLLER_ERRORS.errorWithoutException( String.valueOf( task.getId( ) ),
+                    "The task " + task.getId( ) + " cannot choose a state: its controller '" + config.getControllerName( ) + "' is not found, the resources stay in their state" );
             return;
         }
+        CONTROLLER_ERRORS.end( String.valueOf( task.getId( ) ) );
 
         int newState = -1;
         if ( controller.control( task, nIdResource, strResourceType ) )
