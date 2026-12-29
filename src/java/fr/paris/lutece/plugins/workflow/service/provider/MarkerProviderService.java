@@ -104,7 +104,7 @@ public final class MarkerProviderService
 
         if ( markerProvider == null )
         {
-            LOGGER.error( "Unable to find the MarkerProvider: " + strId );
+            LOGGER.error( "Unable to find the MarkerProvider: {}", strId );
         }
 
         return markerProvider;

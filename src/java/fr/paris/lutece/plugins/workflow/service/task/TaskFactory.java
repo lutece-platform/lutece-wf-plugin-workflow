@@ -123,7 +123,7 @@ public class TaskFactory implements ITaskFactory
 
     private void logBeanException( Exception e, String strBeanName )
     {
-        LOGGER.error( "TaskFactory ERROR : could not load bean '" + strBeanName + "' - CAUSE : " + e.getMessage( ), e );
+        LOGGER.error( "TaskFactory ERROR : could not load bean '{}'", strBeanName, e );
     }
 
     /**

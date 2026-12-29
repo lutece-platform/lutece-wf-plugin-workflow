@@ -33,6 +33,9 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.notification.service;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import fr.paris.lutece.plugins.workflow.modules.notification.business.TaskNotificationConfig;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
@@ -64,6 +67,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @Named( "workflow.taskNotification" )
 public class TaskNotification extends Task
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
+
     // TEMPLATES
     private static final String TEMPLATE_TASK_NOTIFICATION_MAIL = "admin/plugins/workflow/modules/notification/task_notification_mail.html";
 
@@ -97,6 +102,10 @@ public class TaskNotification extends Task
         {
             String strSenderEmail = MailService.getNoReplyEmail( );
             Collection<Recipient> listRecipients = AdminMailingListService.getRecipients( config.getIdMailingList( ) );
+            if ( listRecipients.isEmpty( ) )
+            {
+                LOGGER.warn( "Workflow task {}: the mailing list {} has no recipient, nobody is notified", getId( ), config.getIdMailingList( ) );
+            }
             Map<String, Object> model = new HashMap<>( );
             model.put( MARK_MESSAGE, RichTextContentService.getMarkup( config.getMessage( ) ) );
 
@@ -108,6 +117,10 @@ public class TaskNotification extends Task
                 // Build the mail message
                 MailService.sendMailHtml( recipient.getEmail( ), config.getSenderName( ), strSenderEmail, config.getSubject( ), t.getHtml( ) );
             }
+        }
+        else
+        {
+            LOGGER.warn( "Workflow task {}: the notification is not configured, nobody is notified", getId( ) );
         }
     }
 
