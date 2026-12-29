@@ -33,17 +33,18 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.archive.daemon;
 
+import fr.paris.lutece.plugins.workflow.modules.archive.ArchivalType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import org.apache.commons.collections.CollectionUtils;
 
 import fr.paris.lutece.plugins.workflow.modules.archive.business.ArchiveConfig;
 import fr.paris.lutece.plugins.workflow.modules.archive.service.ArchiveService;
 import fr.paris.lutece.plugins.workflow.modules.archive.service.IArchiveService;
-import fr.paris.lutece.plugins.workflow.modules.archive.service.TaskArchive;
 import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.action.ActionFilter;
 import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceWorkflow;
@@ -71,6 +72,8 @@ public class ArchiveDaemon extends Daemon
 {
     private static final Logger LOGGER = LogManager.getLogger( );
     private static final RepeatedErrorLog CONFIG_ERRORS = new RepeatedErrorLog( LOGGER );
+    private static final RepeatedErrorLog ARCHIVE_ERRORS = new RepeatedErrorLog( LOGGER );
+    private static final int MAX_IDS_BY_LINE = 100;
     private IWorkflowService _workflowService = CDI.current( ).select( IWorkflowService.class, NamedLiteral.of( WorkflowService.BEAN_SERVICE ) ).get( );
     private IActionService _actionService = CDI.current( ).select( IActionService.class, NamedLiteral.of( ActionService.BEAN_SERVICE ) ).get( );
     private ITaskService _taskService = CDI.current( ).select( ITaskService.class, NamedLiteral.of( TaskService.BEAN_SERVICE ) ).get( );
@@ -122,12 +125,76 @@ public class ArchiveDaemon extends Daemon
                         continue;
                     }
                     CONFIG_ERRORS.end( "task." + task.getId( ) );
-                    for ( ResourceWorkflow resourceWorkflow : listResource )
-                    {
-                        ( (TaskArchive) task ).doArchiveResource( resourceWorkflow, config );
-                    }
+                    archiveResources( listResource, task, config );
                 }
             }
+        }
+    }
+
+    /**
+     * Archives the resources of a task, one by one: a failure does not stop the others.
+     *
+     * @param listResource
+     *            the resources in the state of the action
+     * @param task
+     *            the archive task
+     * @param config
+     *            its configuration
+     */
+    void archiveResources( List<ResourceWorkflow> listResource, ITask task, ArchiveConfig config )
+    {
+        String strKey = "task." + task.getId( );
+        List<Integer> listArchived = new ArrayList<>( );
+        List<Integer> listFailed = new ArrayList<>( );
+
+        for ( ResourceWorkflow resourceWorkflow : listResource )
+        {
+            try
+            {
+                if ( !_archiveService.isResourceUpForArchival( resourceWorkflow, config ) )
+                {
+                    continue;
+                }
+                if ( !_archiveService.canArchive( resourceWorkflow, config ) )
+                {
+                    // nothing is changed: the resource is taken again at the next run, the archiver wrote the reason
+                    countFailed( );
+                    LOGGER.debug( "The archive task {} does not archive the resource {} now", task.getId( ), resourceWorkflow.getIdResource( ) );
+                    continue;
+                }
+                _archiveService.archiveResource( resourceWorkflow, task, config );
+                listArchived.add( resourceWorkflow.getIdResource( ) );
+            }
+            catch( Exception e )
+            {
+                countFailed( );
+                listFailed.add( resourceWorkflow.getIdResource( ) );
+                ARCHIVE_ERRORS.error( strKey, "The archive task " + task.getId( ) + " cannot archive the resource " + resourceWorkflow.getIdResource( ),
+                        RepeatedErrorLog.withoutMessages( e ) );
+            }
+        }
+
+        countHandled( "resource(s) archived", listArchived.size( ) );
+        if ( config.getTypeArchival( ) == ArchivalType.DELETE )
+        {
+            // the only trace of the deleted resources
+            forEachPart( listArchived, part -> LOGGER.info( "The archive task {} deleted the resources {}", task.getId( ), part ) );
+        }
+        // the state of a resource is changed before it is archived: the daemon may not find it again
+        forEachPart( listFailed, part -> LOGGER.error(
+                "The archive task {} failed for the resources {}: those that are no longer in the state of the action are not tried again, archive them by hand",
+                task.getId( ), part ) );
+        if ( listFailed.isEmpty( ) )
+        {
+            ARCHIVE_ERRORS.end( strKey );
+        }
+    }
+
+    private static void forEachPart( List<Integer> listIds, Consumer<List<Integer>> consumer )
+    {
+        for ( int i = 0; i < listIds.size( ); i += MAX_IDS_BY_LINE )
+        {
+            consumer.accept( listIds.subList( i, Math.min( i + MAX_IDS_BY_LINE, listIds.size( ) ) ) );
         }
     }
 

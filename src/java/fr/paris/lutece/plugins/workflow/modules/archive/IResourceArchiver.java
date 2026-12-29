@@ -42,6 +42,22 @@ import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceWorkflow;
 public interface IResourceArchiver
 {
     /**
+     * Tells if this archiver is able to archive the resource. It is called for every archiver before anything is changed: when one of them answers
+     * false, the resource keeps its state and its data, and the archive daemon tries it again at its next run. An archiver that answers false writes
+     * the reason in the log itself. A resource that this archiver does not handle, or that has nothing to archive, is not a reason to answer false.
+     *
+     * @param archivalType
+     *            the type of archival
+     * @param resourceWorkflow
+     *            the resource
+     * @return false if the resource must not be archived now
+     */
+    default boolean canArchive( ArchivalType archivalType, ResourceWorkflow resourceWorkflow )
+    {
+        return true;
+    }
+
+    /**
      * Archives the resource.
      * 
      * @param resourceWorkflow

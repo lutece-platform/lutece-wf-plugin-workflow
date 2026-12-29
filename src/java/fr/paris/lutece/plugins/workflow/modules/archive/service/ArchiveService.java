@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.archive.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import org.apache.logging.log4j.LogManager;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -102,6 +104,7 @@ public class ArchiveService implements IArchiveService
     @Inject
     private WorkflowService _coreWorkflowService;
 
+    private static final RepeatedErrorLog STATE_ERRORS = new RepeatedErrorLog( LogManager.getLogger( ) );
     private static final String USER_AUTO = "auto";
 
     @Override
@@ -161,6 +164,13 @@ public class ArchiveService implements IArchiveService
             return LocalDateTime.now( ).isAfter( calculateArchivalDate( resourceHistory, config.getDelayArchival( ) ) );
         }
         return LocalDateTime.now( ).isAfter( calculateArchivalDate( archiveResource, config.getDelayArchival( ) ) );
+    }
+
+    @Override
+    public boolean canArchive( ResourceWorkflow resourceWorkflow, ArchiveConfig config )
+    {
+        return CDI.current( ).select( IResourceArchiver.class ).stream( )
+                .allMatch( archiver -> archiver.canArchive( config.getTypeArchival( ), resourceWorkflow ) );
     }
 
     @Override
@@ -258,6 +268,12 @@ public class ArchiveService implements IArchiveService
             // Execute the relative tasks of the state in the workflow
             // We use AutomaticReflexiveActions because we don't want to change the state of the resource by executing actions.
             _coreWorkflowService.doProcessAutomaticReflexiveActions( nIdResource, strResourceType, state.getId( ), null, locale, null );
+            STATE_ERRORS.end( String.valueOf( task.getId( ) ) );
+        }
+        else
+        {
+            STATE_ERRORS.errorWithoutException( String.valueOf( task.getId( ) ), "The archive task " + task.getId( ) + " archives its resources without changing their state: the "
+                    + ( state == null ? "state " + newState : "action " + task.getAction( ).getId( ) ) + " no longer exists" );
         }
     }
 

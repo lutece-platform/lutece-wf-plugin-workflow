@@ -92,9 +92,17 @@ public class TaskArchive extends SimpleTask
         }
     }
 
+    /**
+     * Archives the resource if its delay is over and if every archiver is able to do it
+     *
+     * @param resourceWorkflow
+     *            the resource
+     * @param config
+     *            the configuration of the task
+     */
     public void doArchiveResource( ResourceWorkflow resourceWorkflow, ArchiveConfig config )
     {
-        if ( _archiveService.isResourceUpForArchival( resourceWorkflow, config ) )
+        if ( _archiveService.isResourceUpForArchival( resourceWorkflow, config ) && _archiveService.canArchive( resourceWorkflow, config ) )
         {
             _archiveService.archiveResource( resourceWorkflow, this, config );
         }

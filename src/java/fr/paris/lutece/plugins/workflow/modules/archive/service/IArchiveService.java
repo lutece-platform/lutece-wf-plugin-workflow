@@ -79,6 +79,22 @@ public interface IArchiveService
     boolean isResourceUpForArchival( ResourceWorkflow resourceWorkflow, ArchiveConfig config );
 
     /**
+     * Tells if every archiver is able to archive the resource, see
+     * {@link fr.paris.lutece.plugins.workflow.modules.archive.IResourceArchiver#canArchive}. To be checked before
+     * {@link #archiveResource(ResourceWorkflow, ITask, ArchiveConfig)}, which changes the state of the resource first.
+     *
+     * @param resourceWorkflow
+     *            the resource
+     * @param config
+     *            the configuration of the archive task
+     * @return false if the resource must not be archived now
+     */
+    default boolean canArchive( ResourceWorkflow resourceWorkflow, ArchiveConfig config )
+    {
+        return true;
+    }
+
+    /**
      * Get resource owning the history
      * 
      * @param nIdHistory

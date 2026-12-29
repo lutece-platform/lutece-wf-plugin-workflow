@@ -38,6 +38,19 @@ import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceWorkflow;
 public interface IArchiveProcessingService
 {
     /**
+     * Tells if the resource can be archived, see {@link fr.paris.lutece.plugins.workflow.modules.archive.IResourceArchiver#canArchive}. Nothing is
+     * changed here; an implementation that answers false writes the reason in the log.
+     *
+     * @param resourceWorkflow
+     *            the resource
+     * @return false if the resource must not be archived now
+     */
+    default boolean canArchive( ResourceWorkflow resourceWorkflow )
+    {
+        return true;
+    }
+
+    /**
      * Archives the resource.
      * 
      * @param resourceWorkflow
