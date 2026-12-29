@@ -96,7 +96,7 @@ public class AutomaticActionDaemon extends Daemon
                 catch( RuntimeException e )
                 {
                     // the other actions are still processed
-                    ACTION_ERRORS.error( strKey, "The resources of the automatic action " + action.getId( ) + " cannot be read", RepeatedErrorLog.withoutMessages( e ) );
+                    ACTION_ERRORS.errorWithoutMessages( strKey, "The resources of the automatic action " + action.getId( ) + " cannot be read", e );
                     nNbErrors++;
                     countFailed( );
                     continue;
@@ -122,8 +122,8 @@ public class AutomaticActionDaemon extends Daemon
                         }
                         else
                         {
-                            ACTION_ERRORS.error( strKey, "The automatic action " + action.getId( ) + " failed for the resource " + resource.getIdResource( ) + " of type "
-                                    + resource.getResourceType( ), RepeatedErrorLog.withoutMessages( e ) );
+                            ACTION_ERRORS.errorWithoutMessages( strKey, "The automatic action " + action.getId( ) + " failed for the resource " + resource.getIdResource( ) + " of type "
+                                    + resource.getResourceType( ), e );
                             nNbErrors++;
                             countFailed( );
                         }

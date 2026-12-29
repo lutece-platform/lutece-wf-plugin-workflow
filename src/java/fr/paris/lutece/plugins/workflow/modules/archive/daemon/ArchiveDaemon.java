@@ -169,8 +169,7 @@ public class ArchiveDaemon extends Daemon
             {
                 countFailed( );
                 listFailed.add( resourceWorkflow.getIdResource( ) );
-                ARCHIVE_ERRORS.error( strKey, "The archive task " + task.getId( ) + " cannot archive the resource " + resourceWorkflow.getIdResource( ),
-                        RepeatedErrorLog.withoutMessages( e ) );
+                ARCHIVE_ERRORS.errorWithoutMessages( strKey, "The archive task " + task.getId( ) + " cannot archive the resource " + resourceWorkflow.getIdResource( ), e );
             }
         }
 
