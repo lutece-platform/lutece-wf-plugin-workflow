@@ -3551,9 +3551,14 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
             writer.flush( );
             writer.close( );
         }
-        catch( IOException e )
+        catch( JsonProcessingException e )
         {
             LOGGER.error( "The workflow {} could not be exported", nId, e );
+        }
+        catch( IOException e )
+        {
+            // the browser closed the connection
+            LOGGER.debug( "The export of the workflow {} could not be sent: {}", nId, e.getClass( ).getSimpleName( ) );
         }
     }
 
@@ -3590,7 +3595,12 @@ public class WorkflowJspBean extends PluginAdminPageJspBean
 
         try
         {
-            if ( _importWorkflowFileData != null )
+            if ( _importWorkflowFileData == null )
+            {
+                // the session was lost since the confirmation: nothing is imported
+                return AdminMessageService.getMessageUrl( request, ERROR_NO_FILE_SELECTED, JSP_MANAGE_WORKFLOW, AdminMessage.TYPE_ERROR );
+            }
+            else
             {
                 int nIdWorkflow = _workflowJsonService.importWorkflowJson( new String( _importWorkflowFileData, StandardCharsets.UTF_8 ), getLocale( ) );
                 logAdminAction( AccessLoggerConstants.EVENT_TYPE_CREATE, "workflow.importWorkflow", Map.of( "id_workflow", nIdWorkflow ) );
