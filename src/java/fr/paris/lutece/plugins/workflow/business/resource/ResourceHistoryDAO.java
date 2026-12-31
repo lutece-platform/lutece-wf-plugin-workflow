@@ -76,7 +76,8 @@ public class ResourceHistoryDAO implements IResourceHistoryDAO
     private static final String SQL_QUERY_SELECT_BY_LIST_HISTORY = SQL_QUERY_SELECT_BY_FILTER + " WHERE wh.id_history IN (?";
     private static final String SQL_CLOSE_PARENTHESIS = " ) ";
     private static final String SQL_ADITIONAL_PARAMETER = ",?";
-    private static final String SQL_ORDER_BY_CREATION_DATE_DESC = " ORDER BY creation_date DESC";
+    // the date has a precision of one second: the id gives the order of the actions done in the same second
+    private static final String SQL_ORDER_BY_CREATION_DATE_DESC = " ORDER BY wh.creation_date DESC, wh.id_history DESC";
     private static final String SQL_FILTER_ID_WORKFLOW = " wh.id_workflow = ? ";
     private static final String SQL_FILTER_ID_ACTION = " wh.id_action = ? ";
     private static final String SQL_FILTER_RESOURCE_TYPE = " wh.resource_type = ? ";
